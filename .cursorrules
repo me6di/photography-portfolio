@@ -1,0 +1,43 @@
+# Photography Portfolio & CV — Engineering Rules
+
+## Tech Stack & Architecture
+
+- Framework: Next.js (App Router), React, TypeScript (strict mode).
+- Styling: Tailwind CSS + Semantic CSS Variables defined in `src/styles/tokens.css`.
+- Database: PostgreSQL (Neon) via Prisma ORM.
+- Storage: Vercel Blob (`@vercel/blob`) for permanent image storage.
+- Validation: Zod for all API inputs and environment variables.
+
+## Clean Code & Layer Separation
+
+Never mix database queries, business logic, and HTTP handling in the same file. Follow this strict layering inside `src/server/`:
+
+1. `src/server/repositories/` — Pure Prisma data-access functions only. No HTTP or auth logic.
+2. `src/server/services/` — Business logic, invariants, orchestration, and cache revalidation.
+3. `src/server/validators/` — Zod schemas for request validation and DTO types.
+4. `src/server/auth/` — Password hashing (`crypto.scrypt`), session signing (`jose`), guards, and rate limiting.
+5. `src/server/storage/` — Vercel Blob upload/delete wrappers and magic-byte validation.
+6. `src/app/api/` — Thin Route Handlers: parse input → validate with Zod → check auth guard → call service → return standardized JSON response.
+
+## TypeScript Standards
+
+- Never use `any`. Use `unknown` with proper narrowing or explicit interfaces/Zod-inferred types.
+- Always validate external inputs and API payloads with Zod.
+- Keep components small, single-responsibility, and typed with explicit props interfaces.
+
+## Design System & CSS Rules
+
+- NEVER hardcode hex/rgb color values inside `.tsx` components or arbitrary Tailwind classes like `bg-[#141414]`.
+- Always use semantic design tokens mapped from `src/styles/tokens.css` (e.g., `bg-bg-base`, `bg-bg-surface`, `text-text-primary`, `text-accent-primary`).
+- Preserve natural image aspect ratios in collection grids and lightbox; only cover cards on the home page may crop (`object-cover`).
+- Language is strictly English (LTR).
+
+## Security & Public Repository Rules
+
+- This repository is PUBLIC: never hardcode secrets, real emails, real passwords, or real admin paths anywhere in code, tests, or `.env.example`.
+- Never use native C++ addons like `argon2` or `sharp` unless strictly necessary; use Node.js built-in `crypto.scrypt` for password hashing.
+- Never store files on local server filesystem; always use Vercel Blob.
+- Never expose admin routes in public navigation, footer, sitemap, or `robots.txt`.
+- Admin authentication must use `HttpOnly`, `Secure` (in production), `SameSite=Strict` cookies — never `localStorage`.
+- Never trust file extensions or MIME headers alone; always verify file magic bytes server-side.
+- Always return consistent error shapes without leaking stack traces or internal DB details.

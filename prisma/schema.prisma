@@ -1,0 +1,88 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+  // Connection URLs live in prisma.config.ts (Prisma ORM 7):
+  // DATABASE_URL (pooled, runtime) and DATABASE_URL_UNPOOLED (direct, CLI).
+}
+
+model Admin {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String
+  tokenVersion Int      @default(0)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model SiteProfile {
+  id           String         @id @default("main")
+  siteTitle    String
+  siteSubtitle String
+  bioTitle     String
+  bioContent   String         @db.Text
+  contactEmail String
+  updatedAt    DateTime       @updatedAt
+  photos       ProfilePhoto[]
+}
+
+model ProfilePhoto {
+  id           String      @id @default(cuid())
+  profileId    String
+  imageUrl     String
+  blobPathname String
+  altText      String      @default("")
+  width        Int
+  height       Int
+  order        Int         @default(0)
+  createdAt    DateTime    @default(now())
+  profile      SiteProfile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+
+  @@index([profileId, order])
+}
+
+model Collection {
+  id                 String   @id @default(cuid())
+  title              String
+  slug               String   @unique
+  description        String?  @db.Text
+  coverImageUrl      String
+  coverBlobPathname  String
+  coverWidth         Int
+  coverHeight        Int
+  order              Int      @default(0)
+  isPublished        Boolean  @default(true)
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+  photos             Photo[]
+
+  @@index([isPublished, order])
+}
+
+model Photo {
+  id           String     @id @default(cuid())
+  collectionId String
+  title        String
+  description  String?    @db.Text
+  imageUrl     String
+  blobPathname String
+  width        Int
+  height       Int
+  order        Int        @default(0)
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+  collection   Collection @relation(fields: [collectionId], references: [id], onDelete: Cascade)
+
+  @@index([collectionId, order])
+}
+
+model LoginAttempt {
+  id          String    @id @default(cuid())
+  ipHash      String    @unique
+  attempts    Int       @default(0)
+  lockedUntil DateTime?
+  updatedAt   DateTime  @updatedAt
+}
