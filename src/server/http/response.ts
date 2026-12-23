@@ -34,6 +34,12 @@ export class ValidationError extends AppError {
   }
 }
 
+export class ConflictError extends AppError {
+  constructor(message = "Conflict") {
+    super(message, 409, "CONFLICT");
+  }
+}
+
 export class RateLimitError extends AppError {
   constructor(message = "Too many requests") {
     super(message, 429, "RATE_LIMITED");
