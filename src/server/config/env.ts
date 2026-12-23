@@ -10,9 +10,8 @@ const envSchema = z.object({
       1,
       "DATABASE_URL_UNPOOLED is required (direct Neon connection string for Prisma CLI).",
     ),
-  BLOB_READ_WRITE_TOKEN: z
-    .string()
-    .min(1, "BLOB_READ_WRITE_TOKEN is required."),
+  BLOB_READ_WRITE_TOKEN: z.string().optional(),
+  BLOB_STORE_ID: z.string().optional(),
   SESSION_SECRET: z
     .string()
     .min(32, "SESSION_SECRET must be at least 32 characters."),
@@ -28,7 +27,16 @@ const envSchema = z.object({
     .string()
     .min(1, "ADMIN_INITIAL_PASSWORD is required."),
   NEXT_PUBLIC_SITE_URL: z.url("NEXT_PUBLIC_SITE_URL must be a valid URL."),
-});
+}).refine(
+  (env) =>
+    Boolean(env.BLOB_READ_WRITE_TOKEN?.trim()) ||
+    Boolean(env.BLOB_STORE_ID?.trim()),
+  {
+    message:
+      "Either BLOB_READ_WRITE_TOKEN (local) or BLOB_STORE_ID (Vercel OIDC) is required.",
+    path: ["BLOB_READ_WRITE_TOKEN"],
+  },
+);
 
 export type Env = z.infer<typeof envSchema>;
 
