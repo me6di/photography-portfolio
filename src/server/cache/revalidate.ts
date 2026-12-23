@@ -12,6 +12,7 @@ const IMMEDIATE_EXPIRE = { expire: 0 } as const;
 
 export function revalidatePortfolioCache(collectionSlugs?: string[]): void {
   revalidatePath("/");
+  revalidatePath("/", "layout");
   revalidatePath("/collections/[slug]", "page");
   revalidatePath("/sitemap.xml");
 

@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { useSyncExternalStore } from "react";
 
 interface SiteHeaderProps {
-  siteTitle: string;
+  headerTitle: string;
 }
 
 function isCollectionsPath(pathname: string): boolean {
@@ -44,7 +44,7 @@ function getServerHashSnapshot(): string {
   return "";
 }
 
-export function SiteHeader({ siteTitle }: SiteHeaderProps) {
+export function SiteHeader({ headerTitle }: SiteHeaderProps) {
   const pathname = usePathname();
   const hash = useSyncExternalStore(
     subscribeToHash,
@@ -61,7 +61,7 @@ export function SiteHeader({ siteTitle }: SiteHeaderProps) {
           href="/"
           className="max-w-full text-center text-sm font-medium tracking-widest text-text-primary uppercase transition-colors hover:text-accent-hover sm:text-base"
         >
-          {siteTitle}
+          {headerTitle}
         </Link>
         <nav
           aria-label="Primary"

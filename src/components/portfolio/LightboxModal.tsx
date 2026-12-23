@@ -13,7 +13,7 @@ import {
 } from "react";
 import { createPortal } from "react-dom";
 import type { PublicPhoto } from "@/components/portfolio/types";
-import { FadeImage } from "@/components/ui/FadeImage";
+import { FadeImage, hasLoadedImage } from "@/components/ui/FadeImage";
 import { FINE_ART_EASE } from "@/components/ui/MotionPrimitives";
 
 interface LightboxModalProps {
@@ -49,7 +49,10 @@ export function LightboxModal({
 
   const photo = photos[activeIndex];
   const photoCount = photos.length;
-  const imageReady = Boolean(photo && readyPhotoId === photo.id);
+  const imageReady = Boolean(
+    photo && (readyPhotoId === photo.id || hasLoadedImage(photo.imageUrl)),
+  );
+  const caption = photo?.description?.trim() ?? "";
 
   const goToPrevious = useCallback(() => {
     onPrevious();
@@ -188,18 +191,16 @@ export function LightboxModal({
     return null;
   }
 
-  const slideOffset = reduceMotion ? 0 : 28;
-
   return createPortal(
     <div
       ref={dialogRef}
       role="dialog"
       aria-modal="true"
       aria-labelledby={titleId}
-      className="fixed inset-0 z-lightbox flex flex-col bg-bg-lightbox"
+      className="fixed inset-0 z-lightbox flex h-dvh w-screen flex-col overflow-hidden bg-bg-lightbox"
       onKeyDown={handleDialogKeyDown}
     >
-      <div className="pointer-events-none absolute inset-x-0 top-0 z-10 flex items-start justify-between gap-3 px-3 py-3 sm:px-5">
+      <div className="flex shrink-0 items-start justify-between gap-3 px-3 py-3 sm:px-5">
         <div className="min-w-0 text-center sm:text-left">
           <p className="text-xs tracking-wide text-text-muted uppercase">
             {activeIndex + 1} / {photoCount}
@@ -215,7 +216,7 @@ export function LightboxModal({
           ref={closeButtonRef}
           type="button"
           onClick={onClose}
-          className="pointer-events-auto inline-flex min-h-12 min-w-12 items-center justify-center rounded-md text-text-primary transition-colors hover:text-accent-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-primary"
+          className="inline-flex min-h-12 min-w-12 items-center justify-center rounded-md text-text-primary transition-colors hover:text-accent-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-primary"
           aria-label="Close"
         >
           <X aria-hidden="true" className="size-6" />
@@ -223,7 +224,7 @@ export function LightboxModal({
       </div>
 
       <div
-        className="relative flex min-h-0 flex-1 cursor-pointer touch-none items-center justify-center px-2 pt-14 pb-2 sm:px-4"
+        className="relative flex min-h-0 w-full flex-1 cursor-pointer touch-none items-center justify-center overflow-hidden px-2 py-2 sm:px-6 sm:py-3"
         onPointerDown={handlePointerDown}
         onPointerUp={handlePointerUp}
       >
@@ -240,7 +241,7 @@ export function LightboxModal({
 
         {!imageReady ? (
           <div
-            className="absolute inset-0 z-10 flex items-center justify-center"
+            className="pointer-events-none absolute inset-0 z-0 flex items-center justify-center"
             role="status"
             aria-live="polite"
           >
@@ -249,24 +250,16 @@ export function LightboxModal({
           </div>
         ) : null}
 
-        <AnimatePresence mode="wait" custom={direction}>
+        <AnimatePresence initial={false} custom={direction}>
           <motion.div
             key={photo.id}
             custom={direction}
-            className="flex h-full w-full items-center justify-center"
-            initial={
-              reduceMotion
-                ? false
-                : { opacity: 0, x: direction >= 0 ? slideOffset : -slideOffset }
-            }
-            animate={{ opacity: 1, x: 0 }}
-            exit={
-              reduceMotion
-                ? undefined
-                : { opacity: 0, x: direction >= 0 ? -slideOffset : slideOffset }
-            }
+            className="absolute inset-0 z-10 flex items-center justify-center px-2 py-2 sm:px-6 sm:py-3"
+            initial={reduceMotion ? false : { opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={reduceMotion ? undefined : { opacity: 0 }}
             transition={{
-              duration: reduceMotion ? 0 : 0.38,
+              duration: reduceMotion ? 0 : 0.42,
               ease: FINE_ART_EASE,
             }}
           >
@@ -277,8 +270,8 @@ export function LightboxModal({
               height={photo.height}
               sizes="100vw"
               preload
-              className="flex h-full w-full items-center justify-center"
-              imgClassName="mx-auto h-auto max-h-[calc(100svh-7.5rem)] w-auto max-w-[calc(100vw-1rem)] object-contain"
+              className="flex h-full max-h-full w-full max-w-full items-center justify-center"
+              imgClassName="h-auto max-h-full w-auto max-w-full object-contain"
               onReady={() => {
                 setReadyPhotoId(photo.id);
               }}
@@ -287,7 +280,12 @@ export function LightboxModal({
         </AnimatePresence>
       </div>
 
-      <div className="px-3 py-3">
+      <div className="flex shrink-0 flex-col gap-2 px-3 py-3">
+        {caption.length > 0 ? (
+          <p className="mx-auto max-w-3xl text-center text-sm leading-normal text-text-secondary">
+            {caption}
+          </p>
+        ) : null}
         <div className="flex justify-center gap-2 overflow-x-auto pb-1">
           {photos.map((item, index) => {
             const isActive = index === activeIndex;
@@ -314,7 +312,7 @@ export function LightboxModal({
                   width={item.width}
                   height={item.height}
                   sizes="96px"
-                  imgClassName="h-14 w-auto object-contain sm:h-16"
+                  imgClassName="h-14 w-auto max-w-none object-contain sm:h-16"
                 />
               </button>
             );

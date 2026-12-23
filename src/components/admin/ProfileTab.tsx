@@ -22,6 +22,7 @@ import type {
 export function ProfileTab() {
   const [profile, setProfile] = useState<AdminProfile | null>(null);
   const [siteTitle, setSiteTitle] = useState("");
+  const [headerTitle, setHeaderTitle] = useState("");
   const [siteSubtitle, setSiteSubtitle] = useState("");
   const [ownerName, setOwnerName] = useState("");
   const [userAgreement, setUserAgreement] = useState("");
@@ -32,6 +33,8 @@ export function ProfileTab() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
+  const [faviconUploading, setFaviconUploading] = useState(false);
+  const [faviconRemoving, setFaviconRemoving] = useState(false);
   const [reordering, setReordering] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
@@ -44,6 +47,7 @@ export function ProfileTab() {
   const applyProfile = useCallback((nextProfile: AdminProfile): void => {
     setProfile(nextProfile);
     setSiteTitle(nextProfile.siteTitle);
+    setHeaderTitle(nextProfile.headerTitle);
     setSiteSubtitle(nextProfile.siteSubtitle);
     setOwnerName(nextProfile.ownerName);
     setUserAgreement(nextProfile.userAgreement);
@@ -103,6 +107,7 @@ export function ProfileTab() {
         method: "PATCH",
         body: JSON.stringify({
           siteTitle,
+          headerTitle,
           siteSubtitle,
           ownerName,
           userAgreement,
@@ -117,6 +122,63 @@ export function ProfileTab() {
       setError(getUnknownErrorMessage(saveError));
     } finally {
       setSaving(false);
+    }
+  }
+
+  async function handleFaviconUpload(fileList: FileList | null): Promise<void> {
+    const file = fileList?.[0];
+
+    if (!file) {
+      return;
+    }
+
+    const validationError = validateClientImageFile(file);
+
+    if (validationError) {
+      setError(validationError);
+      return;
+    }
+
+    setFaviconUploading(true);
+    setError(null);
+    setSuccess(null);
+
+    try {
+      const formData = new FormData();
+      formData.set("file", file);
+
+      const updated = await adminRequest<AdminProfile>(
+        "/api/admin/profile/favicon",
+        {
+          method: "POST",
+          body: formData,
+        },
+      );
+      applyProfile(updated);
+      setSuccess("Browser tab icon uploaded.");
+    } catch (uploadError: unknown) {
+      setError(getUnknownErrorMessage(uploadError));
+    } finally {
+      setFaviconUploading(false);
+    }
+  }
+
+  async function handleFaviconRemove(): Promise<void> {
+    setFaviconRemoving(true);
+    setError(null);
+    setSuccess(null);
+
+    try {
+      const updated = await adminRequest<AdminProfile>(
+        "/api/admin/profile/favicon",
+        { method: "DELETE" },
+      );
+      applyProfile(updated);
+      setSuccess("Browser tab icon removed.");
+    } catch (removeError: unknown) {
+      setError(getUnknownErrorMessage(removeError));
+    } finally {
+      setFaviconRemoving(false);
     }
   }
 
@@ -227,8 +289,9 @@ export function ProfileTab() {
           Biography & CV
         </h2>
         <p className="mt-1 text-sm text-text-secondary">
-          Update public branding, the copyright owner name, the user agreement,
-          introduction, contact email, and portrait photographs.
+          Update public branding, the header title, the browser tab icon, the
+          copyright owner name, the user agreement, introduction, contact email,
+          and portrait photographs.
         </p>
       </div>
 
@@ -248,6 +311,23 @@ export function ProfileTab() {
         onSubmit={(event) => void handleSave(event)}
       >
         <div className="flex flex-col gap-2">
+          <label htmlFor="header-title" className="text-sm text-text-secondary">
+            Header title
+          </label>
+          <input
+            id="header-title"
+            maxLength={120}
+            value={headerTitle}
+            disabled={saving}
+            onChange={(event) => setHeaderTitle(event.target.value)}
+            className="min-h-11 w-full min-w-0 rounded-md border border-border-subtle bg-bg-base px-3 text-sm text-text-primary outline-none focus-visible:border-accent-primary"
+          />
+          <p className="text-xs leading-normal text-text-muted">
+            Shown in the site header, for example Photography Portfolio. If left
+            empty, the site title is used.
+          </p>
+        </div>
+        <div className="flex flex-col gap-2">
           <label htmlFor="site-title" className="text-sm text-text-secondary">
             Site title
           </label>
@@ -261,7 +341,7 @@ export function ProfileTab() {
             className="min-h-11 w-full min-w-0 rounded-md border border-border-subtle bg-bg-base px-3 text-sm text-text-primary outline-none focus-visible:border-accent-primary"
           />
           <p className="text-xs leading-normal text-text-muted">
-            Displayed in the header, homepage branding, and footer.
+            Used as the main hero heading on the homepage and in the footer.
           </p>
         </div>
         <div className="flex flex-col gap-2">
@@ -291,7 +371,7 @@ export function ProfileTab() {
             className="min-h-11 w-full min-w-0 rounded-md border border-border-subtle bg-bg-base px-3 text-sm text-text-primary outline-none focus-visible:border-accent-primary"
           />
           <p className="text-xs leading-normal text-text-muted">
-            Used in the copyright notice. If left empty, the site title is used.
+            Used in the copyright line. If left empty, the site title is used.
           </p>
         </div>
         <div className="flex flex-col gap-2">
@@ -362,6 +442,63 @@ export function ProfileTab() {
           {saving ? "Saving…" : "Save biography"}
         </button>
       </form>
+
+      <div className="flex flex-col gap-4 rounded-lg border border-border-subtle bg-bg-surface p-4">
+        <h3 className="text-lg font-medium text-text-primary">
+          Browser Tab Icon (Favicon)
+        </h3>
+        <p className="text-sm leading-normal text-text-secondary">
+          Upload a square PNG or WebP icon for the browser tab. JPEG is also
+          accepted. Maximum size is 1 MB.
+        </p>
+        {profile?.faviconUrl ? (
+          <div className="flex items-center gap-4">
+            <Image
+              src={profile.faviconUrl}
+              alt="Current browser tab icon"
+              width={64}
+              height={64}
+              className="size-16 rounded-md border border-border-subtle bg-bg-base object-contain"
+            />
+            <p className="text-sm text-text-secondary">Current favicon</p>
+          </div>
+        ) : (
+          <p className="text-sm text-text-secondary">
+            No custom favicon is set.
+          </p>
+        )}
+        <div className="flex flex-col gap-2">
+          <label htmlFor="favicon-upload" className="text-sm text-text-secondary">
+            {profile?.faviconUrl ? "Replace favicon" : "Upload favicon"}
+          </label>
+          <input
+            id="favicon-upload"
+            type="file"
+            accept={ALLOWED_IMAGE_ACCEPT}
+            disabled={faviconUploading || faviconRemoving}
+            onChange={(event) => {
+              void handleFaviconUpload(event.target.files);
+              event.target.value = "";
+            }}
+            className="block w-full min-w-0 text-sm text-text-secondary file:mr-3 file:inline-flex file:min-h-11 file:cursor-pointer file:rounded-md file:border-0 file:bg-bg-elevated file:px-3 file:text-sm file:text-text-primary"
+          />
+          {faviconUploading ? (
+            <p className="text-sm text-text-secondary" role="status">
+              Uploading favicon…
+            </p>
+          ) : null}
+        </div>
+        {profile?.faviconUrl ? (
+          <button
+            type="button"
+            onClick={() => void handleFaviconRemove()}
+            disabled={faviconUploading || faviconRemoving}
+            className="inline-flex min-h-11 items-center justify-center rounded-md border border-border-subtle px-3 text-sm text-danger transition-colors hover:border-danger focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-primary disabled:opacity-60 sm:self-start"
+          >
+            {faviconRemoving ? "Removing…" : "Remove favicon"}
+          </button>
+        ) : null}
+      </div>
 
       <div className="flex flex-col gap-4 rounded-lg border border-border-subtle bg-bg-surface p-4">
         <h3 className="text-lg font-medium text-text-primary">

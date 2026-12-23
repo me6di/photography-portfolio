@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 interface FadeImageBaseProps {
   src: string;
@@ -27,9 +27,19 @@ interface FadeImageSizedProps extends FadeImageBaseProps {
 
 export type FadeImageProps = FadeImageFillProps | FadeImageSizedProps;
 
+const loadedImageSrcs = new Set<string>();
+
+function isImageReady(node: HTMLImageElement | null): boolean {
+  return Boolean(node?.complete && node.naturalWidth > 0);
+}
+
+export function hasLoadedImage(src: string): boolean {
+  return loadedImageSrcs.has(src);
+}
+
 export function FadeImage(props: FadeImageProps) {
-  const [loadedSrc, setLoadedSrc] = useState<string | null>(null);
   const imageRef = useRef<HTMLImageElement | null>(null);
+  const [loadedSrc, setLoadedSrc] = useState<string | null>(null);
   const {
     src,
     alt,
@@ -41,44 +51,49 @@ export function FadeImage(props: FadeImageProps) {
   } = props;
   const loaded = loadedSrc === src;
 
-  useEffect(() => {
-    const node = imageRef.current;
-
-    if (!node?.complete) {
-      return;
-    }
-
-    const frameId = window.requestAnimationFrame(() => {
-      setLoadedSrc(src);
-      onReady?.();
-    });
-
-    return () => {
-      window.cancelAnimationFrame(frameId);
-    };
-  }, [onReady, src]);
-
-  function markLoaded(): void {
+  const markReady = useCallback((): void => {
+    loadedImageSrcs.add(src);
     setLoadedSrc(src);
     onReady?.();
-  }
+  }, [onReady, src]);
 
-  const imageClassName = `transition-opacity duration-700 ease-out ${
-    loaded ? "opacity-100" : "opacity-0"
-  } ${imgClassName ?? ""}`;
+  const syncFromNode = useCallback(
+    (node: HTMLImageElement | null): void => {
+      if (isImageReady(node) || loadedImageSrcs.has(src)) {
+        markReady();
+      }
+    },
+    [markReady, src],
+  );
+
+  const setImageRef = useCallback(
+    (node: HTMLImageElement | null): void => {
+      imageRef.current = node;
+      syncFromNode(node);
+    },
+    [syncFromNode],
+  );
+
+  useEffect(() => {
+    syncFromNode(imageRef.current);
+  }, [src, syncFromNode]);
+
+  const imageClassName = `relative z-[1] opacity-100 ${imgClassName ?? ""}`;
 
   return (
     <span
       className={`relative overflow-hidden ${
-        props.fill ? "block h-full w-full" : "inline-flex max-w-full items-center justify-center"
+        props.fill
+          ? "block h-full w-full"
+          : "inline-flex max-h-full max-w-full items-center justify-center"
       } ${className ?? ""}`}
     >
-      <span
-        aria-hidden="true"
-        className={`image-shimmer absolute inset-0 transition-opacity duration-500 ${
-          loaded ? "opacity-0" : "opacity-100"
-        }`}
-      />
+      {loaded ? null : (
+        <span
+          aria-hidden="true"
+          className="image-shimmer pointer-events-none absolute inset-0 z-0"
+        />
+      )}
       {props.fill ? (
         <Image
           src={src}
@@ -86,8 +101,9 @@ export function FadeImage(props: FadeImageProps) {
           fill
           sizes={sizes}
           preload={preload}
-          ref={imageRef}
-          onLoad={markLoaded}
+          ref={setImageRef}
+          onLoad={markReady}
+          onError={markReady}
           className={imageClassName}
         />
       ) : (
@@ -98,8 +114,9 @@ export function FadeImage(props: FadeImageProps) {
           height={props.height}
           sizes={sizes}
           preload={preload}
-          ref={imageRef}
-          onLoad={markLoaded}
+          ref={setImageRef}
+          onLoad={markReady}
+          onError={markReady}
           className={imageClassName}
         />
       )}

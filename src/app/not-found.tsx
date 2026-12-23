@@ -15,8 +15,10 @@ export default async function NotFound() {
   return (
     <PublicPageShell
       siteTitle={profile?.siteTitle ?? FALLBACK_SITE_TITLE}
+      headerTitle={profile?.headerTitle}
       ownerName={profile?.ownerName}
       userAgreement={profile?.userAgreement}
+      faviconUrl={profile?.faviconUrl}
       copyrightYear={copyrightYear}
     >
       <main className="mx-auto flex w-full max-w-lg flex-1 flex-col items-center justify-center overflow-x-hidden px-4 py-16 text-center sm:px-6">

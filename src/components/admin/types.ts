@@ -51,12 +51,14 @@ export interface AdminProfilePhoto {
 export interface AdminProfile {
   id: string;
   siteTitle: string;
+  headerTitle: string;
   siteSubtitle: string;
   ownerName: string;
   userAgreement: string;
   bioTitle: string;
   bioContent: string;
   contactEmail: string;
+  faviconUrl: string | null;
   photos: AdminProfilePhoto[];
 }
 

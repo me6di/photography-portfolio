@@ -79,11 +79,13 @@ export default async function CollectionPage({
   return (
     <PublicPageShell
       siteTitle={profile?.siteTitle}
+      headerTitle={profile?.headerTitle}
       ownerName={profile?.ownerName}
       userAgreement={profile?.userAgreement}
+      faviconUrl={profile?.faviconUrl}
       copyrightYear={copyrightYear}
     >
-      <main className="flex w-full flex-1 flex-col overflow-x-hidden">
+      <main className="relative flex w-full flex-1 flex-col overflow-x-hidden">
         <CollectionIntro
           title={collection.title}
           description={collection.description}

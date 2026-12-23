@@ -44,8 +44,10 @@ export default async function HomePage() {
   return (
     <PublicPageShell
       siteTitle={siteTitle}
+      headerTitle={profile?.headerTitle}
       ownerName={profile?.ownerName}
       userAgreement={profile?.userAgreement}
+      faviconUrl={profile?.faviconUrl}
       copyrightYear={copyrightYear}
     >
       <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col overflow-x-hidden px-4 py-8 sm:px-6 sm:py-12">

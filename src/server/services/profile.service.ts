@@ -9,6 +9,7 @@ import {
   getProfileWithPhotos,
   reorderProfilePhotos as reorderProfilePhotoRecords,
   updateProfile as updateProfileRecord,
+  updateProfileFavicon as updateProfileFaviconRecord,
   type SiteProfileWithPhotos,
 } from "@/server/repositories/profile.repository";
 import {
@@ -62,6 +63,50 @@ export async function updateProfile(
   const profile = await updateProfileRecord(input);
   revalidatePortfolioCache();
   return profile;
+}
+
+function collectFaviconBlobTargets(profile: SiteProfileWithPhotos): string[] {
+  return [profile.faviconUrl, profile.faviconBlobPathname].filter(
+    (value): value is string => Boolean(value && value.trim().length > 0),
+  );
+}
+
+export async function uploadProfileFavicon(
+  file: File,
+): Promise<SiteProfileWithPhotos> {
+  const profile = await requireProfile();
+  const uploaded = await uploadValidatedImage(file, "profile");
+
+  try {
+    const updated = await updateProfileFaviconRecord({
+      faviconUrl: uploaded.url,
+      faviconBlobPathname: uploaded.pathname,
+    });
+
+    const previousTargets = collectFaviconBlobTargets(profile).filter(
+      (target) => target !== uploaded.url && target !== uploaded.pathname,
+    );
+    await safeDeleteBlobs(previousTargets);
+    revalidatePortfolioCache();
+    return updated;
+  } catch (error: unknown) {
+    await safeDeleteBlobs([uploaded.url, uploaded.pathname]);
+    throw error;
+  }
+}
+
+export async function deleteProfileFavicon(): Promise<SiteProfileWithPhotos> {
+  const profile = await requireProfile();
+  const previousTargets = collectFaviconBlobTargets(profile);
+
+  const updated = await updateProfileFaviconRecord({
+    faviconUrl: null,
+    faviconBlobPathname: null,
+  });
+
+  await safeDeleteBlobs(previousTargets);
+  revalidatePortfolioCache();
+  return updated;
 }
 
 export async function addProfilePhoto(

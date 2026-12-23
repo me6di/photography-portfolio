@@ -7,6 +7,7 @@ config({ path: ".env" });
 const DEFAULT_SITE_PROFILE = {
   id: "main",
   siteTitle: "Photography Portfolio",
+  headerTitle: "Photography Portfolio",
   siteSubtitle: "Fine art photography and selected works",
   ownerName: "",
   userAgreement: DEFAULT_USER_AGREEMENT,

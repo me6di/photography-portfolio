@@ -6,6 +6,10 @@ export const updateProfileSchema = z.object({
     .trim()
     .min(1, "Site title is required.")
     .max(120, "Site title must be at most 120 characters."),
+  headerTitle: z
+    .string()
+    .trim()
+    .max(120, "Header title must be at most 120 characters."),
   siteSubtitle: z
     .string()
     .trim()

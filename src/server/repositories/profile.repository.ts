@@ -11,12 +11,18 @@ export type SiteProfileWithPhotos = SiteProfile & {
 
 export interface UpdateProfileData {
   siteTitle: string;
+  headerTitle: string;
   siteSubtitle: string;
   ownerName: string;
   userAgreement: string;
   bioTitle: string;
   bioContent: string;
   contactEmail: string;
+}
+
+export interface UpdateProfileFaviconData {
+  faviconUrl: string | null;
+  faviconBlobPathname: string | null;
 }
 
 export interface CreateProfilePhotoData {
@@ -44,6 +50,23 @@ export async function updateProfile(
   return prisma.siteProfile.update({
     where: { id: PROFILE_ID },
     data,
+    include: {
+      photos: {
+        orderBy: photoOrderBy,
+      },
+    },
+  });
+}
+
+export async function updateProfileFavicon(
+  data: UpdateProfileFaviconData,
+): Promise<SiteProfileWithPhotos> {
+  return prisma.siteProfile.update({
+    where: { id: PROFILE_ID },
+    data: {
+      faviconUrl: data.faviconUrl,
+      faviconBlobPathname: data.faviconBlobPathname,
+    },
     include: {
       photos: {
         orderBy: photoOrderBy,

@@ -5,6 +5,7 @@ import {
   FALLBACK_SITE_TITLE,
   getSiteUrl,
 } from "@/lib/site";
+import { getCachedPublicProfile } from "@/server/cache/public-portfolio";
 import "./globals.css";
 
 const inter = Inter({
@@ -13,11 +14,23 @@ const inter = Inter({
   display: "swap",
 });
 
-export const metadata: Metadata = {
-  metadataBase: new URL(getSiteUrl()),
-  title: FALLBACK_SITE_TITLE,
-  description: FALLBACK_SITE_SUBTITLE,
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const profile = await getCachedPublicProfile();
+  const faviconUrl = profile?.faviconUrl?.trim();
+
+  return {
+    metadataBase: new URL(getSiteUrl()),
+    title: profile?.siteTitle ?? FALLBACK_SITE_TITLE,
+    description: profile?.siteSubtitle ?? FALLBACK_SITE_SUBTITLE,
+    icons: faviconUrl
+      ? {
+          icon: faviconUrl,
+          shortcut: faviconUrl,
+          apple: faviconUrl,
+        }
+      : undefined,
+  };
+}
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (

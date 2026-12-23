@@ -40,8 +40,8 @@ export function CollectionPhotoGrid({
               sizes="(max-width: 767px) 50vw, (max-width: 1023px) 33vw, 25vw"
               imgClassName="mx-auto h-auto max-h-40 w-full object-contain transition-[filter] duration-500 group-hover:blur-[2px] group-focus-visible:blur-[2px] sm:max-h-44 md:max-h-48 motion-reduce:group-hover:blur-none"
             />
-            <span className="absolute inset-0 bg-overlay-photo opacity-0 transition-opacity duration-500 group-hover:opacity-100 group-focus-visible:opacity-100 [@media(hover:none)]:opacity-0" />
-            <span className="absolute inset-0 flex flex-col items-center justify-center px-2 text-center opacity-0 transition-opacity duration-500 group-hover:opacity-100 group-focus-visible:opacity-100">
+            <span className="absolute inset-0 z-[2] bg-overlay-photo opacity-0 transition-opacity duration-500 group-hover:opacity-100 group-focus-visible:opacity-100 [@media(hover:none)]:opacity-0" />
+            <span className="absolute inset-0 z-[2] flex flex-col items-center justify-center px-2 text-center opacity-0 transition-opacity duration-500 group-hover:opacity-100 group-focus-visible:opacity-100">
               <span className="text-xs font-medium tracking-wide text-text-primary sm:text-sm">
                 {photo.title}
               </span>

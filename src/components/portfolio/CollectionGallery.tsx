@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { CollectionPhotoGrid } from "@/components/portfolio/CollectionPhotoGrid";
 import { LightboxModal } from "@/components/portfolio/LightboxModal";
 import type { PublicPhoto } from "@/components/portfolio/types";
@@ -43,6 +43,13 @@ export function CollectionGallery({ photos }: CollectionGalleryProps) {
       return index;
     });
   }, []);
+
+  useEffect(() => {
+    for (const photo of photos) {
+      const image = new window.Image();
+      image.src = photo.imageUrl;
+    }
+  }, [photos]);
 
   return (
     <>

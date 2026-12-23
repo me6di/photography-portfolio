@@ -19,6 +19,10 @@
   --color-border-strong: #404040;
   --color-overlay-card: rgba(0, 0, 0, 0.38);
   --color-overlay-card-hover: rgba(0, 0, 0, 0.52);
+  --color-overlay-card-frost: rgba(0, 0, 0, 0.28);
+  --color-overlay-card-frost-hover: rgba(0, 0, 0, 0.46);
+  --color-overlay-card-scrim: rgba(0, 0, 0, 0.62);
+  --color-overlay-card-scrim-hover: rgba(0, 0, 0, 0.74);
   --color-overlay-hero: rgba(0, 0, 0, 0.28);
   --color-overlay-hero-dimmed: rgba(0, 0, 0, 0.58);
   --color-overlay-photo: rgba(0, 0, 0, 0.46);

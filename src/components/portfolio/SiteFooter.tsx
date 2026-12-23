@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
 import { UserAgreementModal } from "@/components/portfolio/UserAgreementModal";
@@ -10,6 +11,7 @@ interface SiteFooterProps {
   ownerName: string;
   userAgreement: string;
   copyrightYear: number;
+  faviconUrl?: string | null;
 }
 
 export function SiteFooter({
@@ -17,13 +19,15 @@ export function SiteFooter({
   ownerName,
   userAgreement,
   copyrightYear,
+  faviconUrl,
 }: SiteFooterProps) {
   const [agreementOpen, setAgreementOpen] = useState(false);
   const copyrightName = resolveCopyrightName(ownerName, siteTitle);
   const showAgreement = hasUserAgreement(userAgreement);
+  const logoUrl = faviconUrl?.trim() ?? "";
 
   return (
-    <footer className="mt-auto bg-bg-surface">
+    <footer className="relative z-20 mt-auto bg-bg-surface">
       <div className="mx-auto flex w-full max-w-6xl flex-col items-center gap-5 overflow-x-hidden px-4 py-10 text-center sm:gap-6 sm:px-6 sm:py-12">
         <p className="max-w-full text-sm font-medium tracking-widest text-accent-primary uppercase sm:text-base">
           {siteTitle}
@@ -58,6 +62,17 @@ export function SiteFooter({
           >
             User Agreement
           </button>
+        ) : null}
+        {logoUrl.length > 0 ? (
+          <div className="mt-1 flex size-[4.5rem] items-center justify-center rounded-lg border border-border-subtle bg-bg-elevated p-2.5 sm:size-20">
+            <Image
+              src={logoUrl}
+              alt={`${siteTitle} logo`}
+              width={64}
+              height={64}
+              className="size-12 object-contain sm:size-14"
+            />
+          </div>
         ) : null}
       </div>
       {showAgreement ? (

@@ -18,6 +18,10 @@
   --color-border-strong: var(--color-border-strong);
   --color-overlay-card: var(--color-overlay-card);
   --color-overlay-card-hover: var(--color-overlay-card-hover);
+  --color-overlay-card-frost: var(--color-overlay-card-frost);
+  --color-overlay-card-frost-hover: var(--color-overlay-card-frost-hover);
+  --color-overlay-card-scrim: var(--color-overlay-card-scrim);
+  --color-overlay-card-scrim-hover: var(--color-overlay-card-scrim-hover);
   --color-overlay-hero: var(--color-overlay-hero);
   --color-overlay-hero-dimmed: var(--color-overlay-hero-dimmed);
   --color-overlay-photo: var(--color-overlay-photo);
@@ -93,6 +97,16 @@ body {
 .image-shimmer {
   animation: image-shimmer 1.4s ease-in-out infinite;
   background: var(--color-bg-elevated);
+}
+
+.collection-card-frost {
+  -webkit-mask-image: linear-gradient(
+    to top,
+    black 0%,
+    black 55%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(to top, black 0%, black 55%, transparent 100%);
 }
 
 @media (prefers-reduced-motion: reduce) {
