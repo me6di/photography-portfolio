@@ -109,6 +109,12 @@ export async function getPublicCollectionBySlug(
   return collection;
 }
 
+export async function getPublicCollectionBySlugOrNull(
+  slug: string,
+): Promise<CollectionWithPhotos | null> {
+  return findCollectionBySlug(slug, { publishedOnly: true });
+}
+
 export async function getAdminCollections(): Promise<
   CollectionWithPhotoCount[]
 > {

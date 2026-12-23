@@ -47,6 +47,10 @@ export async function getPublicProfile(): Promise<SiteProfileWithPhotos> {
   return requireProfile();
 }
 
+export async function getPublicProfileOrNull(): Promise<SiteProfileWithPhotos | null> {
+  return getProfileWithPhotos();
+}
+
 export async function getAdminProfile(): Promise<SiteProfileWithPhotos> {
   return requireProfile();
 }

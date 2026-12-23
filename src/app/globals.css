@@ -64,6 +64,11 @@
   --z-index-lightbox: var(--z-lightbox);
 }
 
+html,
+body {
+  overflow-x: hidden;
+}
+
 body {
   background: var(--color-bg-base);
   color: var(--color-text-primary);

@@ -2,7 +2,12 @@ import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import { isValidAdminSegment } from "@/server/auth/admin-segment";
 
-const PUBLIC_FIRST_SEGMENTS = new Set(["api", "_next", "_not-found"]);
+const PUBLIC_FIRST_SEGMENTS = new Set([
+  "api",
+  "collections",
+  "_next",
+  "_not-found",
+]);
 
 function getFirstSegment(pathname: string): string | null {
   const segment = pathname.split("/").find((part) => part.length > 0);

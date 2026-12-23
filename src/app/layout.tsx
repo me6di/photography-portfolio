@@ -1,5 +1,10 @@
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
+import {
+  FALLBACK_SITE_SUBTITLE,
+  FALLBACK_SITE_TITLE,
+  getSiteUrl,
+} from "@/lib/site";
 import "./globals.css";
 
 const inter = Inter({
@@ -9,14 +14,15 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "Photography Portfolio",
-  description: "A minimalist fine-art photography portfolio and academic CV.",
+  metadataBase: new URL(getSiteUrl()),
+  title: FALLBACK_SITE_TITLE,
+  description: FALLBACK_SITE_SUBTITLE,
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${inter.variable} h-full antialiased`}>
-      <body className="min-h-full bg-bg-base font-sans text-text-primary">
+      <body className="flex min-h-full flex-col overflow-x-hidden bg-bg-base font-sans text-text-primary">
         {children}
       </body>
     </html>
