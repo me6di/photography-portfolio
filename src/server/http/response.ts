@@ -53,12 +53,21 @@ export interface ApiErrorBody {
   };
 }
 
-export function apiSuccess<T>(data: T, status = 200): Response {
+export const ADMIN_API_HEADERS = {
+  "Cache-Control": "no-store",
+  "X-Robots-Tag": "noindex, nofollow",
+} as const;
+
+export function apiSuccess<T>(
+  data: T,
+  status = 200,
+  headers?: HeadersInit,
+): Response {
   const body: ApiSuccessBody<T> = { ok: true, data };
-  return Response.json(body, { status });
+  return Response.json(body, { status, headers });
 }
 
-export function apiError(error: unknown): Response {
+export function apiError(error: unknown, headers?: HeadersInit): Response {
   if (error instanceof AppError) {
     const body: ApiErrorBody = {
       ok: false,
@@ -67,7 +76,7 @@ export function apiError(error: unknown): Response {
         message: error.message,
       },
     };
-    return Response.json(body, { status: error.statusCode });
+    return Response.json(body, { status: error.statusCode, headers });
   }
 
   const body: ApiErrorBody = {
@@ -77,5 +86,5 @@ export function apiError(error: unknown): Response {
       message: "An unexpected error occurred.",
     },
   };
-  return Response.json(body, { status: 500 });
+  return Response.json(body, { status: 500, headers });
 }

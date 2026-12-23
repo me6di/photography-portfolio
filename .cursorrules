@@ -41,3 +41,8 @@ Never mix database queries, business logic, and HTTP handling in the same file. 
 - Admin authentication must use `HttpOnly`, `Secure` (in production), `SameSite=Strict` cookies — never `localStorage`.
 - Never trust file extensions or MIME headers alone; always verify file magic bytes server-side.
 - Always return consistent error shapes without leaking stack traces or internal DB details.
+
+## Responsive & Mobile-First
+
+- Both the public portfolio and the admin panel must be strictly mobile-first responsive across mobile (360px+), tablet, and desktop viewports.
+- Use touch-friendly interactions and ensure layouts never cause horizontal overflow.
