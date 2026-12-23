@@ -18,6 +18,10 @@
   --color-border-strong: var(--color-border-strong);
   --color-overlay-card: var(--color-overlay-card);
   --color-overlay-card-hover: var(--color-overlay-card-hover);
+  --color-overlay-hero: var(--color-overlay-hero);
+  --color-overlay-hero-dimmed: var(--color-overlay-hero-dimmed);
+  --color-overlay-photo: var(--color-overlay-photo);
+  --color-overlay-modal: var(--color-overlay-modal);
 
   --color-danger: var(--color-danger);
   --color-success: var(--color-success);
@@ -40,6 +44,7 @@
   --tracking-tight: var(--letter-spacing-tight);
   --tracking-normal: var(--letter-spacing-normal);
   --tracking-wide: var(--letter-spacing-wide);
+  --tracking-widest: var(--letter-spacing-widest);
 
   --radius-sm: var(--radius-sm);
   --radius-md: var(--radius-md);
@@ -73,4 +78,26 @@ body {
   background: var(--color-bg-base);
   color: var(--color-text-primary);
   font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+}
+
+@keyframes image-shimmer {
+  0%,
+  100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 0.9;
+  }
+}
+
+.image-shimmer {
+  animation: image-shimmer 1.4s ease-in-out infinite;
+  background: var(--color-bg-elevated);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .image-shimmer {
+    animation: none;
+    opacity: 0.7;
+  }
 }

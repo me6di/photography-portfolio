@@ -1,14 +1,24 @@
 import Link from "next/link";
-import { SiteHeader } from "@/components/portfolio/SiteHeader";
+import { PublicPageShell } from "@/components/portfolio/PublicPageShell";
 import { FALLBACK_SITE_TITLE } from "@/lib/site";
-import { getCachedPublicProfile } from "@/server/cache/public-portfolio";
+import {
+  getCachedCopyrightYear,
+  getCachedPublicProfile,
+} from "@/server/cache/public-portfolio";
 
 export default async function NotFound() {
-  const profile = await getCachedPublicProfile();
+  const [profile, copyrightYear] = await Promise.all([
+    getCachedPublicProfile(),
+    getCachedCopyrightYear(),
+  ]);
 
   return (
-    <>
-      <SiteHeader siteTitle={profile?.siteTitle ?? FALLBACK_SITE_TITLE} />
+    <PublicPageShell
+      siteTitle={profile?.siteTitle ?? FALLBACK_SITE_TITLE}
+      ownerName={profile?.ownerName}
+      userAgreement={profile?.userAgreement}
+      copyrightYear={copyrightYear}
+    >
       <main className="mx-auto flex w-full max-w-lg flex-1 flex-col items-center justify-center overflow-x-hidden px-4 py-16 text-center sm:px-6">
         <p className="text-xs tracking-wide text-text-muted uppercase">404</p>
         <h1 className="mt-3 text-3xl font-medium tracking-tight text-accent-primary">
@@ -24,6 +34,6 @@ export default async function NotFound() {
           Return home
         </Link>
       </main>
-    </>
+    </PublicPageShell>
   );
 }

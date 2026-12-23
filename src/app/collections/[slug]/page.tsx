@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
-import { CollectionGallery } from "@/components/portfolio/CollectionGallery";
-import { SiteHeader } from "@/components/portfolio/SiteHeader";
+import { CollectionIntro } from "@/components/portfolio/CollectionIntro";
+import { PublicPageShell } from "@/components/portfolio/PublicPageShell";
 import { FALLBACK_SITE_SUBTITLE, FALLBACK_SITE_TITLE } from "@/lib/site";
 import {
+  getCachedCopyrightYear,
   getCachedPublicCollectionBySlug,
   getCachedPublicCollections,
   getCachedPublicProfile,
@@ -66,48 +66,38 @@ export default async function CollectionPage({
   params,
 }: PageProps<"/collections/[slug]">) {
   const { slug } = await params;
-  const [collection, profile] = await Promise.all([
+  const [collection, profile, copyrightYear] = await Promise.all([
     getCachedPublicCollectionBySlug(slug),
     getCachedPublicProfile(),
+    getCachedCopyrightYear(),
   ]);
 
   if (!collection) {
     notFound();
   }
 
-  const siteTitle = profile?.siteTitle ?? FALLBACK_SITE_TITLE;
-
   return (
-    <>
-      <SiteHeader siteTitle={siteTitle} />
-      <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col overflow-x-hidden px-4 py-8 sm:px-6 sm:py-12">
-        <Link
-          href="/#collections"
-          className="w-fit text-sm tracking-wide text-text-secondary transition-colors hover:text-accent-hover"
-        >
-          Back to collections
-        </Link>
-        <h1 className="mt-6 text-3xl font-medium tracking-tight text-accent-primary sm:text-4xl">
-          {collection.title}
-        </h1>
-        {collection.description ? (
-          <p className="mt-4 max-w-3xl whitespace-pre-line text-base leading-normal text-text-secondary">
-            {collection.description}
-          </p>
-        ) : null}
-        <div className="mt-8 sm:mt-10">
-          <CollectionGallery
-            photos={collection.photos.map((photo) => ({
-              id: photo.id,
-              title: photo.title,
-              description: photo.description,
-              imageUrl: photo.imageUrl,
-              width: photo.width,
-              height: photo.height,
-            }))}
-          />
-        </div>
+    <PublicPageShell
+      siteTitle={profile?.siteTitle}
+      ownerName={profile?.ownerName}
+      userAgreement={profile?.userAgreement}
+      copyrightYear={copyrightYear}
+    >
+      <main className="flex w-full flex-1 flex-col overflow-x-hidden">
+        <CollectionIntro
+          title={collection.title}
+          description={collection.description}
+          coverImageUrl={collection.coverImageUrl}
+          photos={collection.photos.map((photo) => ({
+            id: photo.id,
+            title: photo.title,
+            description: photo.description,
+            imageUrl: photo.imageUrl,
+            width: photo.width,
+            height: photo.height,
+          }))}
+        />
       </main>
-    </>
+    </PublicPageShell>
   );
 }

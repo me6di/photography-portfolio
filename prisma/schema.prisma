@@ -19,14 +19,16 @@ model Admin {
 }
 
 model SiteProfile {
-  id           String         @id @default("main")
-  siteTitle    String
-  siteSubtitle String
-  bioTitle     String
-  bioContent   String         @db.Text
-  contactEmail String
-  updatedAt    DateTime       @updatedAt
-  photos       ProfilePhoto[]
+  id             String         @id @default("main")
+  siteTitle      String
+  siteSubtitle   String
+  ownerName      String         @default("")
+  userAgreement  String         @default("") @db.Text
+  bioTitle       String
+  bioContent     String         @db.Text
+  contactEmail   String
+  updatedAt      DateTime       @updatedAt
+  photos         ProfilePhoto[]
 }
 
 model ProfilePhoto {

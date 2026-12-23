@@ -32,6 +32,14 @@ export async function getCachedPublicProfile(): Promise<SiteProfileWithPhotos | 
   return getPublicProfileOrNull();
 }
 
+export async function getCachedCopyrightYear(): Promise<number> {
+  "use cache";
+  cacheLife("days");
+  cacheTag(PORTFOLIO_CACHE_TAG);
+
+  return new Date().getFullYear();
+}
+
 export async function getCachedPublicCollectionBySlug(
   slug: string,
 ): Promise<CollectionWithPhotos | null> {

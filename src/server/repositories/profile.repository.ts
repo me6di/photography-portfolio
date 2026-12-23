@@ -12,6 +12,8 @@ export type SiteProfileWithPhotos = SiteProfile & {
 export interface UpdateProfileData {
   siteTitle: string;
   siteSubtitle: string;
+  ownerName: string;
+  userAgreement: string;
   bioTitle: string;
   bioContent: string;
   contactEmail: string;

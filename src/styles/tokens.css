@@ -18,7 +18,11 @@
   --color-border-subtle: #2e2e2e;
   --color-border-strong: #404040;
   --color-overlay-card: rgba(0, 0, 0, 0.38);
-  --color-overlay-card-hover: rgba(0, 0, 0, 0.24);
+  --color-overlay-card-hover: rgba(0, 0, 0, 0.52);
+  --color-overlay-hero: rgba(0, 0, 0, 0.28);
+  --color-overlay-hero-dimmed: rgba(0, 0, 0, 0.58);
+  --color-overlay-photo: rgba(0, 0, 0, 0.46);
+  --color-overlay-modal: rgba(0, 0, 0, 0.72);
 
   /* Semantic Status */
   --color-danger: #dc4c4c;
@@ -39,6 +43,7 @@
   --letter-spacing-tight: -0.02em;
   --letter-spacing-normal: 0;
   --letter-spacing-wide: 0.08em;
+  --letter-spacing-widest: 0.22em;
 
   /* Radius */
   --radius-sm: 0.25rem;

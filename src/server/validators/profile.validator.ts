@@ -11,6 +11,15 @@ export const updateProfileSchema = z.object({
     .trim()
     .min(1, "Site subtitle is required.")
     .max(200, "Site subtitle must be at most 200 characters."),
+  ownerName: z
+    .string()
+    .trim()
+    .max(120, "Owner name must be at most 120 characters."),
+  userAgreement: z
+    .string()
+    .max(8000, "User agreement must be at most 8000 characters.")
+    .optional()
+    .transform((value) => value?.trim() ?? ""),
   bioTitle: z
     .string()
     .trim()

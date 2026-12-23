@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { BiographySection } from "@/components/portfolio/BiographySection";
 import { CollectionCard } from "@/components/portfolio/CollectionCard";
-import { SiteHeader } from "@/components/portfolio/SiteHeader";
+import { PublicPageShell } from "@/components/portfolio/PublicPageShell";
+import { FadeIn, Stagger, StaggerItem } from "@/components/ui/MotionPrimitives";
 import {
   FALLBACK_BIO_CONTENT,
   FALLBACK_BIO_TITLE,
@@ -9,6 +10,7 @@ import {
   FALLBACK_SITE_TITLE,
 } from "@/lib/site";
 import {
+  getCachedCopyrightYear,
   getCachedPublicCollections,
   getCachedPublicProfile,
 } from "@/server/cache/public-portfolio";
@@ -30,63 +32,72 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function HomePage() {
-  const [collections, profile] = await Promise.all([
+  const [collections, profile, copyrightYear] = await Promise.all([
     getCachedPublicCollections(),
     getCachedPublicProfile(),
+    getCachedCopyrightYear(),
   ]);
 
   const siteTitle = profile?.siteTitle ?? FALLBACK_SITE_TITLE;
   const siteSubtitle = profile?.siteSubtitle ?? FALLBACK_SITE_SUBTITLE;
 
   return (
-    <>
-      <SiteHeader siteTitle={siteTitle} />
+    <PublicPageShell
+      siteTitle={siteTitle}
+      ownerName={profile?.ownerName}
+      userAgreement={profile?.userAgreement}
+      copyrightYear={copyrightYear}
+    >
       <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col overflow-x-hidden px-4 py-8 sm:px-6 sm:py-12">
-        <section className="max-w-3xl">
-          <p className="text-xs tracking-wide text-text-muted uppercase">
-            Fine art photography
-          </p>
-          <h1 className="mt-3 text-3xl font-medium tracking-tight text-accent-primary sm:text-4xl">
-            {siteTitle}
-          </h1>
-          <p className="mt-3 text-base leading-normal text-text-secondary sm:text-lg">
-            {siteSubtitle}
-          </p>
-        </section>
+        <FadeIn>
+          <section className="mx-auto max-w-2xl text-center">
+            <h1 className="text-3xl font-medium tracking-tight text-accent-primary sm:text-4xl">
+              {siteTitle}
+            </h1>
+            <p className="mt-3 text-base leading-normal text-text-secondary sm:text-lg">
+              {siteSubtitle}
+            </p>
+          </section>
+        </FadeIn>
 
         <section
           id="collections"
           aria-labelledby="collections-heading"
-          className="mt-12 scroll-mt-24 sm:mt-16"
+          className="mt-12 scroll-mt-28 sm:mt-16"
         >
-          <h2
-            id="collections-heading"
-            className="text-2xl font-medium tracking-tight text-accent-primary sm:text-3xl"
-          >
-            Collections
-          </h2>
+          <FadeIn>
+            <h2
+              id="collections-heading"
+              className="text-center text-2xl font-medium tracking-tight text-accent-primary sm:text-3xl"
+            >
+              Collections
+            </h2>
+          </FadeIn>
 
           {collections.length === 0 ? (
-            <p className="mt-6 max-w-xl text-sm leading-normal text-text-secondary sm:text-base">
+            <p className="mx-auto mt-6 max-w-2xl text-center text-sm leading-normal text-text-secondary sm:text-base">
               No collections have been published yet. Please check back soon.
             </p>
           ) : (
-            <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 xl:grid-cols-3">
+            <Stagger className="mt-8 flex w-full flex-wrap justify-center gap-5 sm:gap-6">
               {collections.map((collection, index) => (
-                <CollectionCard
+                <StaggerItem
                   key={collection.id}
-                  title={collection.title}
-                  slug={collection.slug}
-                  coverImageUrl={collection.coverImageUrl}
-                  photoCount={collection._count.photos}
-                  preloadCover={index === 0}
-                />
+                  className="w-full min-w-0 md:w-[calc(50%-0.75rem)] md:max-w-xl"
+                >
+                  <CollectionCard
+                    title={collection.title}
+                    slug={collection.slug}
+                    coverImageUrl={collection.coverImageUrl}
+                    preloadCover={index === 0}
+                  />
+                </StaggerItem>
               ))}
-            </div>
+            </Stagger>
           )}
         </section>
 
-        <div className="mt-16 sm:mt-20">
+        <FadeIn className="mt-16 sm:mt-20" delay={0.08}>
           <BiographySection
             bioTitle={profile?.bioTitle ?? FALLBACK_BIO_TITLE}
             bioContent={profile?.bioContent ?? FALLBACK_BIO_CONTENT}
@@ -101,8 +112,8 @@ export default async function HomePage() {
               })) ?? []
             }
           />
-        </div>
+        </FadeIn>
       </main>
-    </>
+    </PublicPageShell>
   );
 }

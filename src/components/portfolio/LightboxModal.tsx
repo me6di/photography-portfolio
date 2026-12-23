@@ -1,21 +1,25 @@
 "use client";
 
-import { ChevronLeft, ChevronRight, X } from "lucide-react";
-import Image from "next/image";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { X } from "lucide-react";
 import {
   useCallback,
   useEffect,
   useId,
   useRef,
+  useState,
   type KeyboardEvent as ReactKeyboardEvent,
-  type TouchEvent as ReactTouchEvent,
+  type PointerEvent as ReactPointerEvent,
 } from "react";
 import { createPortal } from "react-dom";
 import type { PublicPhoto } from "@/components/portfolio/types";
+import { FadeImage } from "@/components/ui/FadeImage";
+import { FINE_ART_EASE } from "@/components/ui/MotionPrimitives";
 
 interface LightboxModalProps {
   photos: PublicPhoto[];
   activeIndex: number;
+  direction: number;
   onClose: () => void;
   onPrevious: () => void;
   onNext: () => void;
@@ -23,10 +27,12 @@ interface LightboxModalProps {
 }
 
 const SWIPE_THRESHOLD_PX = 48;
+const PREVIOUS_ZONE_RATIO = 0.35;
 
 export function LightboxModal({
   photos,
   activeIndex,
+  direction,
   onClose,
   onPrevious,
   onNext,
@@ -37,10 +43,13 @@ export function LightboxModal({
   const closeButtonRef = useRef<HTMLButtonElement>(null);
   const previouslyFocusedRef = useRef<HTMLElement | null>(null);
   const thumbnailRefs = useRef<Array<HTMLButtonElement | null>>([]);
-  const touchStartRef = useRef<{ x: number; y: number } | null>(null);
+  const pointerStartRef = useRef<{ x: number; y: number } | null>(null);
+  const reduceMotion = useReducedMotion();
+  const [readyPhotoId, setReadyPhotoId] = useState<string | null>(null);
 
   const photo = photos[activeIndex];
   const photoCount = photos.length;
+  const imageReady = Boolean(photo && readyPhotoId === photo.id);
 
   const goToPrevious = useCallback(() => {
     onPrevious();
@@ -95,11 +104,11 @@ export function LightboxModal({
 
   useEffect(() => {
     thumbnailRefs.current[activeIndex]?.scrollIntoView({
-      behavior: "smooth",
+      behavior: reduceMotion ? "auto" : "smooth",
       block: "nearest",
       inline: "center",
     });
-  }, [activeIndex]);
+  }, [activeIndex, reduceMotion]);
 
   function handleDialogKeyDown(event: ReactKeyboardEvent<HTMLDivElement>): void {
     if (event.key !== "Tab" || !dialogRef.current) {
@@ -117,6 +126,10 @@ export function LightboxModal({
     const first = focusable[0];
     const last = focusable[focusable.length - 1];
 
+    if (!first || !last) {
+      return;
+    }
+
     if (event.shiftKey && document.activeElement === first) {
       event.preventDefault();
       last.focus();
@@ -129,43 +142,53 @@ export function LightboxModal({
     }
   }
 
-  function handleTouchStart(event: ReactTouchEvent<HTMLDivElement>): void {
-    const touch = event.changedTouches[0];
-
-    if (!touch) {
-      return;
-    }
-
-    touchStartRef.current = { x: touch.clientX, y: touch.clientY };
+  function handlePointerDown(event: ReactPointerEvent<HTMLDivElement>): void {
+    pointerStartRef.current = { x: event.clientX, y: event.clientY };
   }
 
-  function handleTouchEnd(event: ReactTouchEvent<HTMLDivElement>): void {
-    const start = touchStartRef.current;
-    const touch = event.changedTouches[0];
-    touchStartRef.current = null;
+  function handlePointerUp(event: ReactPointerEvent<HTMLDivElement>): void {
+    const start = pointerStartRef.current;
+    pointerStartRef.current = null;
 
-    if (!start || !touch) {
+    if (!start) {
       return;
     }
 
-    const deltaX = touch.clientX - start.x;
-    const deltaY = touch.clientY - start.y;
+    const deltaX = event.clientX - start.x;
+    const deltaY = event.clientY - start.y;
 
-    if (Math.abs(deltaX) < SWIPE_THRESHOLD_PX || Math.abs(deltaX) < Math.abs(deltaY)) {
+    if (
+      Math.abs(deltaX) >= SWIPE_THRESHOLD_PX &&
+      Math.abs(deltaX) >= Math.abs(deltaY)
+    ) {
+      if (deltaX < 0) {
+        goToNext();
+      } else {
+        goToPrevious();
+      }
       return;
     }
 
-    if (deltaX < 0) {
-      goToNext();
+    if (Math.abs(deltaX) > 8 || Math.abs(deltaY) > 8) {
       return;
     }
 
-    goToPrevious();
+    const bounds = event.currentTarget.getBoundingClientRect();
+    const ratio = (event.clientX - bounds.left) / bounds.width;
+
+    if (ratio < PREVIOUS_ZONE_RATIO) {
+      goToPrevious();
+      return;
+    }
+
+    goToNext();
   }
 
   if (!photo || typeof document === "undefined") {
     return null;
   }
+
+  const slideOffset = reduceMotion ? 0 : 28;
 
   return createPortal(
     <div
@@ -176,71 +199,96 @@ export function LightboxModal({
       className="fixed inset-0 z-lightbox flex flex-col bg-bg-lightbox"
       onKeyDown={handleDialogKeyDown}
     >
-      <div className="flex items-start justify-between gap-3 px-4 py-3 sm:px-6">
-        <div className="min-w-0">
+      <div className="pointer-events-none absolute inset-x-0 top-0 z-10 flex items-start justify-between gap-3 px-3 py-3 sm:px-5">
+        <div className="min-w-0 text-center sm:text-left">
           <p className="text-xs tracking-wide text-text-muted uppercase">
             {activeIndex + 1} / {photoCount}
           </p>
           <h2
             id={titleId}
-            className="mt-1 truncate text-base font-medium text-text-primary sm:text-lg"
+            className="mt-1 truncate text-sm font-medium text-text-primary sm:text-base"
           >
             {photo.title}
           </h2>
-          {photo.description ? (
-            <p className="mt-1 line-clamp-2 text-sm text-text-secondary">
-              {photo.description}
-            </p>
-          ) : null}
         </div>
         <button
           ref={closeButtonRef}
           type="button"
           onClick={onClose}
-          className="inline-flex min-h-12 min-w-12 items-center justify-center rounded-md text-text-primary transition-colors hover:text-accent-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-primary"
+          className="pointer-events-auto inline-flex min-h-12 min-w-12 items-center justify-center rounded-md text-text-primary transition-colors hover:text-accent-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-primary"
           aria-label="Close"
         >
           <X aria-hidden="true" className="size-6" />
-          <span className="sr-only">Close</span>
         </button>
       </div>
 
       <div
-        className="relative flex min-h-0 flex-1 items-center justify-center px-12 sm:px-16"
-        onTouchStart={handleTouchStart}
-        onTouchEnd={handleTouchEnd}
+        className="relative flex min-h-0 flex-1 cursor-pointer touch-none items-center justify-center px-2 pt-14 pb-2 sm:px-4"
+        onPointerDown={handlePointerDown}
+        onPointerUp={handlePointerUp}
       >
         <button
           type="button"
+          className="sr-only"
           onClick={goToPrevious}
-          className="absolute left-1 inline-flex min-h-12 min-w-12 items-center justify-center rounded-md text-text-primary transition-colors hover:text-accent-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-primary sm:left-3"
-          aria-label="Previous photo"
         >
-          <ChevronLeft aria-hidden="true" className="size-8" />
+          Previous photo
+        </button>
+        <button type="button" className="sr-only" onClick={goToNext}>
+          Next photo
         </button>
 
-        <Image
-          src={photo.imageUrl}
-          alt={photo.title}
-          width={photo.width}
-          height={photo.height}
-          sizes="100vw"
-          preload
-          className="max-h-full w-auto max-w-full object-contain"
-        />
+        {!imageReady ? (
+          <div
+            className="absolute inset-0 z-10 flex items-center justify-center"
+            role="status"
+            aria-live="polite"
+          >
+            <span className="size-8 animate-spin rounded-full border-2 border-border-strong border-t-accent-primary" />
+            <span className="sr-only">Loading photograph</span>
+          </div>
+        ) : null}
 
-        <button
-          type="button"
-          onClick={goToNext}
-          className="absolute right-1 inline-flex min-h-12 min-w-12 items-center justify-center rounded-md text-text-primary transition-colors hover:text-accent-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-primary sm:right-3"
-          aria-label="Next photo"
-        >
-          <ChevronRight aria-hidden="true" className="size-8" />
-        </button>
+        <AnimatePresence mode="wait" custom={direction}>
+          <motion.div
+            key={photo.id}
+            custom={direction}
+            className="flex h-full w-full items-center justify-center"
+            initial={
+              reduceMotion
+                ? false
+                : { opacity: 0, x: direction >= 0 ? slideOffset : -slideOffset }
+            }
+            animate={{ opacity: 1, x: 0 }}
+            exit={
+              reduceMotion
+                ? undefined
+                : { opacity: 0, x: direction >= 0 ? -slideOffset : slideOffset }
+            }
+            transition={{
+              duration: reduceMotion ? 0 : 0.38,
+              ease: FINE_ART_EASE,
+            }}
+          >
+            <FadeImage
+              src={photo.imageUrl}
+              alt={photo.title}
+              width={photo.width}
+              height={photo.height}
+              sizes="100vw"
+              preload
+              className="flex h-full w-full items-center justify-center"
+              imgClassName="mx-auto h-auto max-h-[calc(100svh-7.5rem)] w-auto max-w-[calc(100vw-1rem)] object-contain"
+              onReady={() => {
+                setReadyPhotoId(photo.id);
+              }}
+            />
+          </motion.div>
+        </AnimatePresence>
       </div>
 
-      <div className="border-t border-border-subtle px-3 py-3">
-        <div className="flex gap-2 overflow-x-auto pb-1">
+      <div className="px-3 py-3">
+        <div className="flex justify-center gap-2 overflow-x-auto pb-1">
           {photos.map((item, index) => {
             const isActive = index === activeIndex;
 
@@ -256,19 +304,17 @@ export function LightboxModal({
                 }}
                 aria-label={`Show photo ${index + 1}: ${item.title}`}
                 aria-current={isActive ? "true" : undefined}
-                className={`shrink-0 rounded-sm border p-1 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-primary ${
-                  isActive
-                    ? "border-accent-primary"
-                    : "border-transparent hover:border-border-strong"
+                className={`shrink-0 rounded-sm p-1 transition-opacity focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-primary ${
+                  isActive ? "opacity-100" : "opacity-55 hover:opacity-90"
                 }`}
               >
-                <Image
+                <FadeImage
                   src={item.imageUrl}
                   alt=""
                   width={item.width}
                   height={item.height}
                   sizes="96px"
-                  className="h-14 w-auto object-contain sm:h-16"
+                  imgClassName="h-14 w-auto object-contain sm:h-16"
                 />
               </button>
             );

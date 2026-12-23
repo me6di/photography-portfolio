@@ -23,6 +23,8 @@ export function ProfileTab() {
   const [profile, setProfile] = useState<AdminProfile | null>(null);
   const [siteTitle, setSiteTitle] = useState("");
   const [siteSubtitle, setSiteSubtitle] = useState("");
+  const [ownerName, setOwnerName] = useState("");
+  const [userAgreement, setUserAgreement] = useState("");
   const [bioTitle, setBioTitle] = useState("");
   const [bioContent, setBioContent] = useState("");
   const [contactEmail, setContactEmail] = useState("");
@@ -43,6 +45,8 @@ export function ProfileTab() {
     setProfile(nextProfile);
     setSiteTitle(nextProfile.siteTitle);
     setSiteSubtitle(nextProfile.siteSubtitle);
+    setOwnerName(nextProfile.ownerName);
+    setUserAgreement(nextProfile.userAgreement);
     setBioTitle(nextProfile.bioTitle);
     setBioContent(nextProfile.bioContent);
     setContactEmail(nextProfile.contactEmail);
@@ -100,13 +104,15 @@ export function ProfileTab() {
         body: JSON.stringify({
           siteTitle,
           siteSubtitle,
+          ownerName,
+          userAgreement,
           bioTitle,
           bioContent,
           contactEmail,
         }),
       });
       applyProfile(updated);
-      setSuccess("Biography and site details saved.");
+      setSuccess("Site details, biography, and legal text saved.");
     } catch (saveError: unknown) {
       setError(getUnknownErrorMessage(saveError));
     } finally {
@@ -221,7 +227,8 @@ export function ProfileTab() {
           Biography & CV
         </h2>
         <p className="mt-1 text-sm text-text-secondary">
-          Update the public introduction, contact email, and portrait photographs.
+          Update public branding, the copyright owner name, the user agreement,
+          introduction, contact email, and portrait photographs.
         </p>
       </div>
 
@@ -253,6 +260,9 @@ export function ProfileTab() {
             onChange={(event) => setSiteTitle(event.target.value)}
             className="min-h-11 w-full min-w-0 rounded-md border border-border-subtle bg-bg-base px-3 text-sm text-text-primary outline-none focus-visible:border-accent-primary"
           />
+          <p className="text-xs leading-normal text-text-muted">
+            Displayed in the header, homepage branding, and footer.
+          </p>
         </div>
         <div className="flex flex-col gap-2">
           <label htmlFor="site-subtitle" className="text-sm text-text-secondary">
@@ -267,6 +277,39 @@ export function ProfileTab() {
             onChange={(event) => setSiteSubtitle(event.target.value)}
             className="min-h-11 w-full min-w-0 rounded-md border border-border-subtle bg-bg-base px-3 text-sm text-text-primary outline-none focus-visible:border-accent-primary"
           />
+        </div>
+        <div className="flex flex-col gap-2">
+          <label htmlFor="owner-name" className="text-sm text-text-secondary">
+            Owner name
+          </label>
+          <input
+            id="owner-name"
+            maxLength={120}
+            value={ownerName}
+            disabled={saving}
+            onChange={(event) => setOwnerName(event.target.value)}
+            className="min-h-11 w-full min-w-0 rounded-md border border-border-subtle bg-bg-base px-3 text-sm text-text-primary outline-none focus-visible:border-accent-primary"
+          />
+          <p className="text-xs leading-normal text-text-muted">
+            Used in the copyright notice. If left empty, the site title is used.
+          </p>
+        </div>
+        <div className="flex flex-col gap-2">
+          <label htmlFor="user-agreement" className="text-sm text-text-secondary">
+            User agreement
+          </label>
+          <textarea
+            id="user-agreement"
+            rows={10}
+            maxLength={8000}
+            value={userAgreement}
+            disabled={saving}
+            onChange={(event) => setUserAgreement(event.target.value)}
+            className="w-full min-w-0 rounded-md border border-border-subtle bg-bg-base px-3 py-2 text-sm leading-normal text-text-primary outline-none focus-visible:border-accent-primary"
+          />
+          <p className="text-xs leading-normal text-text-muted">
+            Leave this empty to hide the User Agreement link in the footer.
+          </p>
         </div>
         <div className="flex flex-col gap-2">
           <label htmlFor="bio-title" className="text-sm text-text-secondary">

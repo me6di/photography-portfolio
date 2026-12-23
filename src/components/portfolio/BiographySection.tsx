@@ -1,6 +1,6 @@
-import Image from "next/image";
 import { CopyEmailButton } from "@/components/portfolio/CopyEmailButton";
 import type { PublicProfilePhoto } from "@/components/portfolio/types";
+import { FadeImage } from "@/components/ui/FadeImage";
 
 interface BiographySectionProps {
   bioTitle: string;
@@ -28,36 +28,36 @@ export function BiographySection({
     <section
       id="bio"
       aria-labelledby="bio-heading"
-      className="scroll-mt-24 border-t border-border-subtle pt-12 sm:pt-16"
+      className="scroll-mt-28 border-t border-border-subtle pt-12 text-center sm:pt-16"
     >
       <h2
         id="bio-heading"
-        className="text-2xl font-medium tracking-tight text-accent-primary sm:text-3xl"
+        className="mx-auto max-w-2xl text-2xl font-medium tracking-tight text-accent-primary sm:text-3xl"
       >
         {bioTitle}
       </h2>
 
       {photos.length > 0 ? (
-        <div className="mt-8 flex gap-4 overflow-x-auto pb-2 sm:flex-wrap sm:overflow-visible">
+        <div className="mt-8 flex justify-center gap-4 overflow-x-auto pb-2 sm:flex-wrap sm:overflow-visible">
           {photos.map((photo) => (
             <figure
               key={photo.id}
               className="w-[min(16rem,80vw)] shrink-0 sm:w-auto sm:max-w-[18rem]"
             >
-              <Image
+              <FadeImage
                 src={photo.imageUrl}
                 alt={photo.altText || "Portrait of the photographer"}
                 width={photo.width}
                 height={photo.height}
                 sizes="(max-width: 639px) 80vw, 18rem"
-                className="h-auto w-full object-contain"
+                imgClassName="h-auto w-full object-contain"
               />
             </figure>
           ))}
         </div>
       ) : null}
 
-      <div className="mt-8 max-w-3xl space-y-4">
+      <div className="mx-auto mt-8 max-w-2xl space-y-4">
         {paragraphs.map((paragraph, index) => (
           <p
             key={`${index}-${paragraph.slice(0, 24)}`}
@@ -69,7 +69,7 @@ export function BiographySection({
       </div>
 
       {contactEmail ? (
-        <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
+        <div className="mt-8 flex items-center justify-center gap-1">
           <a
             href={`mailto:${contactEmail}`}
             className="break-all text-base text-text-primary underline decoration-border-strong underline-offset-4 transition-colors hover:text-accent-hover"

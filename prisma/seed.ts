@@ -1,4 +1,5 @@
 import { config } from "dotenv";
+import { DEFAULT_USER_AGREEMENT } from "../src/lib/legal";
 
 config({ path: ".env.local" });
 config({ path: ".env" });
@@ -7,6 +8,8 @@ const DEFAULT_SITE_PROFILE = {
   id: "main",
   siteTitle: "Photography Portfolio",
   siteSubtitle: "Fine art photography and selected works",
+  ownerName: "",
+  userAgreement: DEFAULT_USER_AGREEMENT,
   bioTitle: "About the photographer",
   bioContent:
     "This portfolio presents a curated selection of photographs exploring light, landscape, and quiet observation. Replace this placeholder biography from the admin panel.",
@@ -42,7 +45,7 @@ async function seed(): Promise<void> {
 
   const existingProfile = await prisma.siteProfile.findUnique({
     where: { id: DEFAULT_SITE_PROFILE.id },
-    select: { id: true },
+    select: { id: true, userAgreement: true },
   });
 
   if (!existingProfile) {
@@ -51,6 +54,13 @@ async function seed(): Promise<void> {
     });
 
     console.log("Created the default site profile.");
+  } else if (existingProfile.userAgreement.trim().length === 0) {
+    await prisma.siteProfile.update({
+      where: { id: DEFAULT_SITE_PROFILE.id },
+      data: { userAgreement: DEFAULT_USER_AGREEMENT },
+    });
+
+    console.log("Applied the default user agreement to the existing profile.");
   } else {
     console.log("Site profile already exists. Skipping profile seed.");
   }

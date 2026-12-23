@@ -1,7 +1,8 @@
 "use client";
 
-import Image from "next/image";
 import type { PublicPhoto } from "@/components/portfolio/types";
+import { FadeImage } from "@/components/ui/FadeImage";
+import { Stagger, StaggerItem } from "@/components/ui/MotionPrimitives";
 
 interface CollectionPhotoGridProps {
   photos: PublicPhoto[];
@@ -14,34 +15,44 @@ export function CollectionPhotoGrid({
 }: CollectionPhotoGridProps) {
   if (photos.length === 0) {
     return (
-      <p className="text-sm leading-normal text-text-secondary sm:text-base">
+      <p className="text-center text-sm leading-normal text-text-secondary sm:text-base">
         No photographs have been added to this collection yet.
       </p>
     );
   }
 
   return (
-    <div className="columns-1 gap-4 sm:columns-2 sm:gap-5 lg:columns-3">
+    <Stagger className="mx-auto grid w-full max-w-5xl grid-cols-2 justify-items-center gap-2 sm:gap-3 md:grid-cols-3 lg:grid-cols-4">
       {photos.map((photo, index) => (
-        <button
-          key={photo.id}
-          type="button"
-          onClick={() => {
-            onPhotoSelect(index);
-          }}
-          className="mb-4 block w-full break-inside-avoid overflow-hidden rounded-sm bg-bg-surface text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-primary sm:mb-5"
-        >
-          <Image
-            src={photo.imageUrl}
-            alt={photo.title}
-            width={photo.width}
-            height={photo.height}
-            sizes="(max-width: 639px) 100vw, (max-width: 1023px) 50vw, 33vw"
-            className="h-auto w-full object-contain"
-          />
-          <span className="sr-only">{photo.title}</span>
-        </button>
+        <StaggerItem key={photo.id} className="w-full min-w-0">
+          <button
+            type="button"
+            onClick={() => {
+              onPhotoSelect(index);
+            }}
+            className="group relative flex w-full items-center justify-center overflow-hidden rounded-sm bg-bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-primary"
+          >
+            <FadeImage
+              src={photo.imageUrl}
+              alt={photo.title}
+              width={photo.width}
+              height={photo.height}
+              sizes="(max-width: 767px) 50vw, (max-width: 1023px) 33vw, 25vw"
+              imgClassName="mx-auto h-auto max-h-40 w-full object-contain transition-[filter] duration-500 group-hover:blur-[2px] group-focus-visible:blur-[2px] sm:max-h-44 md:max-h-48 motion-reduce:group-hover:blur-none"
+            />
+            <span className="absolute inset-0 bg-overlay-photo opacity-0 transition-opacity duration-500 group-hover:opacity-100 group-focus-visible:opacity-100 [@media(hover:none)]:opacity-0" />
+            <span className="absolute inset-0 flex flex-col items-center justify-center px-2 text-center opacity-0 transition-opacity duration-500 group-hover:opacity-100 group-focus-visible:opacity-100">
+              <span className="text-xs font-medium tracking-wide text-text-primary sm:text-sm">
+                {photo.title}
+              </span>
+              <span className="mt-1 text-[0.65rem] tracking-wide text-text-secondary uppercase">
+                View
+              </span>
+            </span>
+            <span className="sr-only">{photo.title}</span>
+          </button>
+        </StaggerItem>
       ))}
-    </div>
+    </Stagger>
   );
 }

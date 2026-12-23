@@ -52,6 +52,8 @@ export interface AdminProfile {
   id: string;
   siteTitle: string;
   siteSubtitle: string;
+  ownerName: string;
+  userAgreement: string;
   bioTitle: string;
   bioContent: string;
   contactEmail: string;

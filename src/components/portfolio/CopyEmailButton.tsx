@@ -62,15 +62,15 @@ export function CopyEmailButton({ email }: CopyEmailButtonProps) {
       onClick={() => {
         void handleCopy();
       }}
-      className="inline-flex min-h-12 items-center gap-2 rounded-md border border-border-subtle bg-bg-surface px-3 text-sm text-text-secondary transition-colors hover:border-border-strong hover:text-text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-primary"
+      className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-md text-text-muted transition-colors hover:text-text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-primary"
+      aria-label={copied ? "Email copied" : "Copy email"}
       aria-live="polite"
     >
       {copied ? (
-        <Check aria-hidden="true" className="size-4 text-success" />
+        <Check aria-hidden="true" className="size-4 text-accent-primary" />
       ) : (
         <Copy aria-hidden="true" className="size-4" />
       )}
-      <span>{copied ? "Copied" : "Copy email"}</span>
     </button>
   );
 }

@@ -15,34 +15,47 @@ function wrapIndex(index: number, length: number): number {
 
 export function CollectionGallery({ photos }: CollectionGalleryProps) {
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
+  const [direction, setDirection] = useState(1);
 
   const closeLightbox = useCallback(() => {
     setActiveIndex(null);
   }, []);
 
   const showPrevious = useCallback(() => {
+    setDirection(-1);
     setActiveIndex((current) =>
       current === null ? current : wrapIndex(current - 1, photos.length),
     );
   }, [photos.length]);
 
   const showNext = useCallback(() => {
+    setDirection(1);
     setActiveIndex((current) =>
       current === null ? current : wrapIndex(current + 1, photos.length),
     );
   }, [photos.length]);
 
+  const selectPhoto = useCallback((index: number) => {
+    setActiveIndex((current) => {
+      if (current !== null) {
+        setDirection(index >= current ? 1 : -1);
+      }
+      return index;
+    });
+  }, []);
+
   return (
     <>
-      <CollectionPhotoGrid photos={photos} onPhotoSelect={setActiveIndex} />
+      <CollectionPhotoGrid photos={photos} onPhotoSelect={selectPhoto} />
       {activeIndex !== null ? (
         <LightboxModal
           photos={photos}
           activeIndex={activeIndex}
+          direction={direction}
           onClose={closeLightbox}
           onPrevious={showPrevious}
           onNext={showNext}
-          onSelect={setActiveIndex}
+          onSelect={selectPhoto}
         />
       ) : null}
     </>
