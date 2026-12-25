@@ -61,7 +61,7 @@ export function BiographySection({
         {paragraphs.map((paragraph, index) => (
           <p
             key={`${index}-${paragraph.slice(0, 24)}`}
-            className="whitespace-pre-line text-base leading-normal text-text-secondary"
+            className="hyphens-auto whitespace-pre-line text-justify text-base leading-normal text-text-secondary"
           >
             {paragraph}
           </p>

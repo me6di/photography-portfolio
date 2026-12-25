@@ -8,6 +8,8 @@ interface FadeImageBaseProps {
   alt: string;
   sizes?: string;
   preload?: boolean;
+  loading?: "eager" | "lazy";
+  clipContent?: boolean;
   className?: string;
   imgClassName?: string;
   onReady?: () => void;
@@ -45,6 +47,8 @@ export function FadeImage(props: FadeImageProps) {
     alt,
     sizes,
     preload = false,
+    loading,
+    clipContent = true,
     className,
     imgClassName,
     onReady,
@@ -82,7 +86,7 @@ export function FadeImage(props: FadeImageProps) {
 
   return (
     <span
-      className={`relative overflow-hidden ${
+      className={`relative ${clipContent ? "overflow-hidden" : "overflow-visible"} ${
         props.fill
           ? "block h-full w-full"
           : "inline-flex max-h-full max-w-full items-center justify-center"
@@ -101,6 +105,7 @@ export function FadeImage(props: FadeImageProps) {
           fill
           sizes={sizes}
           preload={preload}
+          loading={loading}
           ref={setImageRef}
           onLoad={markReady}
           onError={markReady}
@@ -114,6 +119,7 @@ export function FadeImage(props: FadeImageProps) {
           height={props.height}
           sizes={sizes}
           preload={preload}
+          loading={loading}
           ref={setImageRef}
           onLoad={markReady}
           onError={markReady}

@@ -1,13 +1,14 @@
 "use client";
 
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { X } from "lucide-react";
+import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import {
   useCallback,
   useEffect,
   useId,
   useRef,
   useState,
+  useSyncExternalStore,
   type KeyboardEvent as ReactKeyboardEvent,
   type PointerEvent as ReactPointerEvent,
 } from "react";
@@ -27,7 +28,25 @@ interface LightboxModalProps {
 }
 
 const SWIPE_THRESHOLD_PX = 48;
-const PREVIOUS_ZONE_RATIO = 0.35;
+const TAP_SLOP_PX = 8;
+const THUMB_REVEAL_ZONE_PX = 110;
+const TOUCH_THUMB_HIDE_MS = 3600;
+
+function subscribeHoverCapability(onStoreChange: () => void): () => void {
+  const media = window.matchMedia("(hover: hover) and (pointer: fine)");
+  media.addEventListener("change", onStoreChange);
+  return () => {
+    media.removeEventListener("change", onStoreChange);
+  };
+}
+
+function getHoverCapabilitySnapshot(): boolean {
+  return window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+}
+
+function getHoverCapabilityServerSnapshot(): boolean {
+  return false;
+}
 
 export function LightboxModal({
   photos,
@@ -44,8 +63,16 @@ export function LightboxModal({
   const previouslyFocusedRef = useRef<HTMLElement | null>(null);
   const thumbnailRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const pointerStartRef = useRef<{ x: number; y: number } | null>(null);
+  const thumbsHideTimerRef = useRef<number | null>(null);
   const reduceMotion = useReducedMotion();
   const [readyPhotoId, setReadyPhotoId] = useState<string | null>(null);
+  const [thumbsVisible, setThumbsVisible] = useState(false);
+  const [thumbsPinned, setThumbsPinned] = useState(false);
+  const canHover = useSyncExternalStore(
+    subscribeHoverCapability,
+    getHoverCapabilitySnapshot,
+    getHoverCapabilityServerSnapshot,
+  );
 
   const photo = photos[activeIndex];
   const photoCount = photos.length;
@@ -53,6 +80,7 @@ export function LightboxModal({
     photo && (readyPhotoId === photo.id || hasLoadedImage(photo.imageUrl)),
   );
   const caption = photo?.description?.trim() ?? "";
+  const thumbsOpen = thumbsVisible || thumbsPinned;
 
   const goToPrevious = useCallback(() => {
     onPrevious();
@@ -61,6 +89,33 @@ export function LightboxModal({
   const goToNext = useCallback(() => {
     onNext();
   }, [onNext]);
+
+  const clearThumbsHideTimer = useCallback(() => {
+    if (thumbsHideTimerRef.current !== null) {
+      window.clearTimeout(thumbsHideTimerRef.current);
+      thumbsHideTimerRef.current = null;
+    }
+  }, []);
+
+  const scheduleTouchThumbsHide = useCallback(() => {
+    clearThumbsHideTimer();
+    thumbsHideTimerRef.current = window.setTimeout(() => {
+      setThumbsVisible(false);
+      thumbsHideTimerRef.current = null;
+    }, TOUCH_THUMB_HIDE_MS);
+  }, [clearThumbsHideTimer]);
+
+  const revealThumbs = useCallback(() => {
+    setThumbsVisible(true);
+    if (!canHover) {
+      scheduleTouchThumbsHide();
+    }
+  }, [canHover, scheduleTouchThumbsHide]);
+
+  const hideThumbs = useCallback(() => {
+    clearThumbsHideTimer();
+    setThumbsVisible(false);
+  }, [clearThumbsHideTimer]);
 
   useEffect(() => {
     previouslyFocusedRef.current =
@@ -75,8 +130,9 @@ export function LightboxModal({
     return () => {
       document.body.style.overflow = originalOverflow;
       previouslyFocusedRef.current?.focus();
+      clearThumbsHideTimer();
     };
-  }, []);
+  }, [clearThumbsHideTimer]);
 
   useEffect(() => {
     function handleKeyDown(event: KeyboardEvent): void {
@@ -106,12 +162,16 @@ export function LightboxModal({
   }, [goToNext, goToPrevious, onClose]);
 
   useEffect(() => {
+    if (!thumbsOpen) {
+      return;
+    }
+
     thumbnailRefs.current[activeIndex]?.scrollIntoView({
       behavior: reduceMotion ? "auto" : "smooth",
       block: "nearest",
       inline: "center",
     });
-  }, [activeIndex, reduceMotion]);
+  }, [activeIndex, reduceMotion, thumbsOpen]);
 
   function handleDialogKeyDown(event: ReactKeyboardEvent<HTMLDivElement>): void {
     if (event.key !== "Tab" || !dialogRef.current) {
@@ -145,6 +205,24 @@ export function LightboxModal({
     }
   }
 
+  function handlePointerMove(event: ReactPointerEvent<HTMLDivElement>): void {
+    if (!canHover || event.pointerType !== "mouse") {
+      return;
+    }
+
+    const nearBottom =
+      window.innerHeight - event.clientY <= THUMB_REVEAL_ZONE_PX;
+    setThumbsVisible(nearBottom);
+  }
+
+  function handlePointerLeave(): void {
+    if (!canHover) {
+      return;
+    }
+
+    setThumbsVisible(false);
+  }
+
   function handlePointerDown(event: ReactPointerEvent<HTMLDivElement>): void {
     pointerStartRef.current = { x: event.clientX, y: event.clientY };
   }
@@ -172,19 +250,20 @@ export function LightboxModal({
       return;
     }
 
-    if (Math.abs(deltaX) > 8 || Math.abs(deltaY) > 8) {
+    if (Math.abs(deltaX) > TAP_SLOP_PX || Math.abs(deltaY) > TAP_SLOP_PX) {
       return;
     }
 
-    const bounds = event.currentTarget.getBoundingClientRect();
-    const ratio = (event.clientX - bounds.left) / bounds.width;
-
-    if (ratio < PREVIOUS_ZONE_RATIO) {
-      goToPrevious();
+    if (canHover) {
       return;
     }
 
-    goToNext();
+    if (thumbsOpen) {
+      hideThumbs();
+      return;
+    }
+
+    revealThumbs();
   }
 
   if (!photo || typeof document === "undefined") {
@@ -197,48 +276,72 @@ export function LightboxModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby={titleId}
-      className="fixed inset-0 z-lightbox flex h-dvh w-screen flex-col overflow-hidden bg-bg-lightbox"
+      className="fixed inset-0 z-lightbox flex h-dvh w-full flex-col overflow-hidden"
       onKeyDown={handleDialogKeyDown}
+      onPointerMove={handlePointerMove}
+      onPointerLeave={handlePointerLeave}
     >
-      <div className="flex shrink-0 items-start justify-between gap-3 px-3 py-3 sm:px-5">
-        <div className="min-w-0 text-center sm:text-left">
-          <p className="text-xs tracking-wide text-text-muted uppercase">
-            {activeIndex + 1} / {photoCount}
-          </p>
+      <motion.div
+        aria-hidden="true"
+        className="absolute inset-0 bg-overlay-lightbox backdrop-blur-xl"
+        initial={reduceMotion ? false : { opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{
+          duration: reduceMotion ? 0 : 0.32,
+          ease: FINE_ART_EASE,
+        }}
+      />
+
+      <div className="relative z-20 grid shrink-0 grid-cols-[auto_1fr_auto] items-start gap-3 px-4 py-2 sm:items-center sm:px-6 sm:py-2.5">
+        <p className="whitespace-nowrap pt-1 text-xs tracking-wide text-text-muted sm:pt-0">
+          {activeIndex + 1} / {photoCount}
+        </p>
+        <div className="mx-auto min-w-0 max-w-2xl text-center">
           <h2
             id={titleId}
-            className="mt-1 truncate text-sm font-medium text-text-primary sm:text-base"
+            className="truncate text-sm font-medium leading-snug text-text-primary sm:text-base"
           >
             {photo.title}
           </h2>
+          {caption.length > 0 ? (
+            <p className="mt-0.5 line-clamp-2 text-xs leading-snug text-text-secondary">
+              {caption}
+            </p>
+          ) : null}
         </div>
         <button
           ref={closeButtonRef}
           type="button"
           onClick={onClose}
-          className="inline-flex min-h-12 min-w-12 items-center justify-center rounded-md text-text-primary transition-colors hover:text-accent-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-primary"
+          className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-md text-text-primary transition-colors hover:text-accent-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-primary"
           aria-label="Close"
         >
           <X aria-hidden="true" className="size-6" />
         </button>
       </div>
 
+      <button
+        type="button"
+        onClick={goToPrevious}
+        className="fixed top-1/2 left-0.5 z-30 inline-flex min-h-11 min-w-11 -translate-y-1/2 items-center justify-center rounded-md text-text-primary transition-colors hover:text-accent-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-primary sm:left-2 sm:min-h-12 sm:min-w-12"
+        aria-label="Previous photo"
+      >
+        <ChevronLeft aria-hidden="true" className="size-7 sm:size-8" />
+      </button>
+      <button
+        type="button"
+        onClick={goToNext}
+        className="fixed top-1/2 right-0.5 z-30 inline-flex min-h-11 min-w-11 -translate-y-1/2 items-center justify-center rounded-md text-text-primary transition-colors hover:text-accent-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-primary sm:right-2 sm:min-h-12 sm:min-w-12"
+        aria-label="Next photo"
+      >
+        <ChevronRight aria-hidden="true" className="size-7 sm:size-8" />
+      </button>
+
       <div
-        className="relative flex min-h-0 w-full flex-1 cursor-pointer touch-none items-center justify-center overflow-hidden px-2 py-2 sm:px-6 sm:py-3"
+        className="relative z-10 flex min-h-0 flex-1 cursor-pointer touch-none items-center justify-center overflow-hidden px-12 py-1.5 sm:px-16 sm:py-2"
         onPointerDown={handlePointerDown}
         onPointerUp={handlePointerUp}
       >
-        <button
-          type="button"
-          className="sr-only"
-          onClick={goToPrevious}
-        >
-          Previous photo
-        </button>
-        <button type="button" className="sr-only" onClick={goToNext}>
-          Next photo
-        </button>
-
         {!imageReady ? (
           <div
             className="pointer-events-none absolute inset-0 z-0 flex items-center justify-center"
@@ -254,10 +357,10 @@ export function LightboxModal({
           <motion.div
             key={photo.id}
             custom={direction}
-            className="absolute inset-0 z-10 flex items-center justify-center px-2 py-2 sm:px-6 sm:py-3"
-            initial={reduceMotion ? false : { opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={reduceMotion ? undefined : { opacity: 0 }}
+            className="relative z-10 flex h-full w-full max-h-full max-w-full items-center justify-center"
+            initial={reduceMotion ? false : { opacity: 0, scale: 0.96 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={reduceMotion ? undefined : { opacity: 0, scale: 0.98 }}
             transition={{
               duration: reduceMotion ? 0 : 0.42,
               ease: FINE_ART_EASE,
@@ -270,8 +373,9 @@ export function LightboxModal({
               height={photo.height}
               sizes="100vw"
               preload
-              className="flex h-full max-h-full w-full max-w-full items-center justify-center"
-              imgClassName="h-auto max-h-full w-auto max-w-full object-contain"
+              clipContent={false}
+              className="flex h-full w-full max-h-full max-w-full items-center justify-center"
+              imgClassName="lightbox-photo-frame h-auto max-h-full w-auto max-w-full object-contain"
               onReady={() => {
                 setReadyPhotoId(photo.id);
               }}
@@ -280,13 +384,48 @@ export function LightboxModal({
         </AnimatePresence>
       </div>
 
-      <div className="flex shrink-0 flex-col gap-2 px-3 py-3">
-        {caption.length > 0 ? (
-          <p className="mx-auto max-w-3xl text-center text-sm leading-normal text-text-secondary">
-            {caption}
-          </p>
-        ) : null}
-        <div className="flex justify-center gap-2 overflow-x-auto pb-1">
+      {!canHover && !thumbsOpen ? (
+        <button
+          type="button"
+          onClick={revealThumbs}
+          className="fixed bottom-0 left-1/2 z-30 flex min-h-11 min-w-16 -translate-x-1/2 items-end justify-center pb-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-primary"
+          aria-label="Show thumbnails"
+        >
+          <span className="h-1.5 w-12 rounded-full bg-text-muted" />
+        </button>
+      ) : null}
+
+      <div
+        className={`fixed inset-x-0 bottom-0 z-30 flex justify-center px-3 pt-3 pb-3 transition-[opacity,transform] duration-300 ease-out motion-reduce:transition-none ${
+          thumbsOpen
+            ? "pointer-events-auto translate-y-0 opacity-100"
+            : "pointer-events-none translate-y-3 opacity-0"
+        }`}
+        onPointerEnter={() => {
+          if (canHover) {
+            setThumbsPinned(true);
+          }
+        }}
+        onPointerLeave={() => {
+          setThumbsPinned(false);
+        }}
+        onFocusCapture={() => {
+          revealThumbs();
+        }}
+        onBlurCapture={(event) => {
+          const nextTarget = event.relatedTarget;
+          if (
+            nextTarget instanceof Node &&
+            event.currentTarget.contains(nextTarget)
+          ) {
+            return;
+          }
+          if (canHover) {
+            setThumbsPinned(false);
+          }
+        }}
+      >
+        <div className="flex max-w-full justify-center gap-2 overflow-x-auto pb-1">
           {photos.map((item, index) => {
             const isActive = index === activeIndex;
 
@@ -299,6 +438,9 @@ export function LightboxModal({
                 }}
                 onClick={() => {
                   onSelect(index);
+                  if (!canHover) {
+                    scheduleTouchThumbsHide();
+                  }
                 }}
                 aria-label={`Show photo ${index + 1}: ${item.title}`}
                 aria-current={isActive ? "true" : undefined}

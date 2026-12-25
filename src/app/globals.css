@@ -26,11 +26,18 @@
   --color-overlay-hero-dimmed: var(--color-overlay-hero-dimmed);
   --color-overlay-photo: var(--color-overlay-photo);
   --color-overlay-modal: var(--color-overlay-modal);
+  --color-overlay-lightbox: var(--color-overlay-lightbox);
+  --color-lightbox-frame: var(--color-lightbox-frame);
+
+  --shadow-title-glow: var(--shadow-title-glow);
+  --shadow-lightbox-photo: var(--shadow-lightbox-photo);
+  --text-shadow-title-glow: var(--shadow-title-glow);
 
   --color-danger: var(--color-danger);
   --color-success: var(--color-success);
 
   --font-sans: var(--font-inter);
+  --font-script: var(--font-script);
 
   --text-xs: var(--font-size-xs);
   --text-sm: var(--font-size-sm);
@@ -97,6 +104,21 @@ body {
 .image-shimmer {
   animation: image-shimmer 1.4s ease-in-out infinite;
   background: var(--color-bg-elevated);
+}
+
+.font-hero-script {
+  font-family: "Palace Script MT", var(--font-script), cursive;
+  font-synthesis: weight;
+  font-weight: 700;
+}
+
+.hero-title-glow {
+  text-shadow: var(--shadow-title-glow);
+}
+
+.lightbox-photo-frame {
+  border: var(--border-lightbox-frame);
+  box-shadow: var(--shadow-lightbox-photo);
 }
 
 .collection-card-frost {

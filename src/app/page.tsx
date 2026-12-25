@@ -52,11 +52,11 @@ export default async function HomePage() {
     >
       <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col overflow-x-hidden px-4 py-8 sm:px-6 sm:py-12">
         <FadeIn>
-          <section className="mx-auto max-w-2xl text-center">
-            <h1 className="text-3xl font-medium tracking-tight text-accent-primary sm:text-4xl">
+          <section className="mx-auto max-w-5xl text-center">
+            <h1 className="font-hero-script hero-title-glow max-w-full text-3xl leading-tight font-bold break-words text-accent-primary sm:text-4xl md:whitespace-nowrap md:text-5xl lg:text-[3.4rem]">
               {siteTitle}
             </h1>
-            <p className="mt-3 text-base leading-normal text-text-secondary sm:text-lg">
+            <p className="mx-auto mt-3 max-w-2xl text-base leading-normal text-text-secondary sm:text-lg">
               {siteSubtitle}
             </p>
           </section>
@@ -92,6 +92,7 @@ export default async function HomePage() {
                     slug={collection.slug}
                     coverImageUrl={collection.coverImageUrl}
                     preloadCover={index === 0}
+                    eagerCover={index < 2}
                   />
                 </StaggerItem>
               ))}

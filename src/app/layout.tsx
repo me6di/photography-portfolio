@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Inter } from "next/font/google";
+import { Inter, Pinyon_Script } from "next/font/google";
 import {
   FALLBACK_SITE_SUBTITLE,
   FALLBACK_SITE_TITLE,
@@ -11,6 +11,13 @@ import "./globals.css";
 const inter = Inter({
   subsets: ["latin"],
   variable: "--font-inter",
+  display: "swap",
+});
+
+const pinyonScript = Pinyon_Script({
+  subsets: ["latin"],
+  weight: "400",
+  variable: "--font-script",
   display: "swap",
 });
 
@@ -34,7 +41,10 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${inter.variable} h-full antialiased`}>
+    <html
+      lang="en"
+      className={`${inter.variable} ${pinyonScript.variable} h-full antialiased`}
+    >
       <body className="flex min-h-full flex-col overflow-x-hidden bg-bg-base font-sans text-text-primary">
         {children}
       </body>

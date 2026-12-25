@@ -6,6 +6,7 @@ interface CollectionCardProps {
   slug: string;
   coverImageUrl: string;
   preloadCover?: boolean;
+  eagerCover?: boolean;
 }
 
 export function CollectionCard({
@@ -13,6 +14,7 @@ export function CollectionCard({
   slug,
   coverImageUrl,
   preloadCover = false,
+  eagerCover = false,
 }: CollectionCardProps) {
   return (
     <Link
@@ -25,6 +27,7 @@ export function CollectionCard({
           alt={title}
           fill
           preload={preloadCover}
+          loading={eagerCover && !preloadCover ? "eager" : undefined}
           sizes="(max-width: 767px) 100vw, 50vw"
           imgClassName="object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03] group-focus-visible:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
         />
