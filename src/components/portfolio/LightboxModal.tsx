@@ -449,12 +449,12 @@ export function LightboxModal({
       </button>
 
       <div
-        className="relative z-10 flex min-h-0 flex-1 cursor-pointer touch-none items-center justify-center overflow-hidden px-0 py-1.5 sm:py-2 md:relative md:flex md:min-h-0 md:flex-1 md:items-center md:justify-center md:px-24 md:pt-5 md:pb-2"
+        className="relative z-10 flex min-h-0 flex-1 cursor-pointer touch-none items-center justify-center overflow-hidden px-0 py-1.5 sm:py-2 md:relative md:flex md:min-h-0 md:flex-1 md:items-center md:justify-center md:px-24 md:pt-3.5 md:pb-1.5"
         onPointerDown={handlePointerDown}
         onPointerUp={handlePointerUp}
       >
         {!isCurrentLoaded ? (
-          <div className="pointer-events-none absolute inset-0 z-0 flex items-center justify-center">
+          <div className="pointer-events-none absolute inset-0 z-0 hidden items-center justify-center md:flex">
             <Spinner label="Loading photograph" />
           </div>
         ) : null}
@@ -464,7 +464,7 @@ export function LightboxModal({
             key={photo.id}
             custom={slideCustom}
             variants={lightboxSlideVariants}
-            className="relative z-10 flex max-h-full min-h-0 w-full max-w-full flex-col items-center justify-center md:h-full"
+            className="relative z-10 box-border flex max-h-full min-h-0 w-full max-w-full flex-col items-center justify-center md:h-full md:max-h-full"
             initial="enter"
             animate="center"
             exit="exit"
@@ -473,7 +473,16 @@ export function LightboxModal({
               ease: FINE_ART_EASE,
             }}
           >
-            <div className="flex min-h-0 w-full max-h-full max-w-full shrink items-center justify-center md:h-full">
+            <div
+              className={`relative box-border flex w-full max-h-full max-w-full shrink items-center justify-center md:h-full md:min-h-0 ${
+                isCurrentLoaded ? "min-h-0" : "min-h-[240px] md:min-h-0"
+              }`}
+            >
+              {!isCurrentLoaded ? (
+                <div className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center md:hidden">
+                  <Spinner label="Loading photograph" />
+                </div>
+              ) : null}
               <FadeImage
                 src={photo.imageUrl}
                 alt={photo.title}
@@ -482,14 +491,14 @@ export function LightboxModal({
                 sizes="100vw"
                 preload
                 clipContent={false}
-                className="flex h-auto max-h-full w-full max-w-full items-center justify-center md:h-full"
-                imgClassName="lightbox-photo-frame h-auto max-h-[min(100%,calc(100dvh-12rem))] w-auto max-w-full max-md:border-x-0 object-contain md:h-auto md:max-h-full md:w-auto md:max-w-full"
+                className="box-border flex h-auto max-h-full w-full max-w-full items-center justify-center md:h-full md:[&>span]:h-full"
+                imgClassName="lightbox-photo-frame box-border h-auto max-h-[min(100%,calc(100dvh-12rem))] w-auto max-w-full max-md:border-x-0 object-contain md:h-auto md:max-h-full md:min-h-0 md:w-auto md:max-w-full"
                 onReady={() => {
                   markUrlLoaded(photo.imageUrl);
                 }}
               />
             </div>
-            <div className="mt-3 w-full max-w-full shrink-0 px-4 pb-8 text-center md:hidden">
+            <div className="mt-3.5 w-full max-w-full shrink-0 px-4 pb-8 text-center md:hidden">
               <h2 className="text-sm font-medium leading-snug text-text-primary">
                 {photo.title}
               </h2>
