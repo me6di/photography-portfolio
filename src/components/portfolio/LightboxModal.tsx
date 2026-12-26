@@ -449,7 +449,7 @@ export function LightboxModal({
       </button>
 
       <div
-        className="relative z-10 flex min-h-0 flex-1 cursor-pointer touch-none items-center justify-center overflow-hidden px-2 py-1.5 sm:px-3 sm:py-2 md:relative md:flex md:min-h-0 md:flex-1 md:items-center md:justify-center md:px-24 md:pt-5 md:pb-2"
+        className="relative z-10 flex min-h-0 flex-1 cursor-pointer touch-none items-center justify-center overflow-hidden px-0 py-1.5 sm:py-2 md:relative md:flex md:min-h-0 md:flex-1 md:items-center md:justify-center md:px-24 md:pt-5 md:pb-2"
         onPointerDown={handlePointerDown}
         onPointerUp={handlePointerUp}
       >
@@ -483,13 +483,13 @@ export function LightboxModal({
                 preload
                 clipContent={false}
                 className="flex h-auto max-h-full w-full max-w-full items-center justify-center md:h-full"
-                imgClassName="lightbox-photo-frame h-auto max-h-[min(100%,calc(100dvh-12rem))] w-auto max-w-full object-contain md:h-auto md:max-h-full md:w-auto md:max-w-full"
+                imgClassName="lightbox-photo-frame h-auto max-h-[min(100%,calc(100dvh-12rem))] w-auto max-w-full max-md:border-x-0 object-contain md:h-auto md:max-h-full md:w-auto md:max-w-full"
                 onReady={() => {
                   markUrlLoaded(photo.imageUrl);
                 }}
               />
             </div>
-            <div className="mt-3 w-full max-w-full shrink-0 px-3 pb-8 text-center md:hidden">
+            <div className="mt-3 w-full max-w-full shrink-0 px-4 pb-8 text-center md:hidden">
               <h2 className="text-sm font-medium leading-snug text-text-primary">
                 {photo.title}
               </h2>
