@@ -32,7 +32,7 @@ export function BiographySection({
     >
       <h2
         id="bio-heading"
-        className="mx-auto max-w-2xl text-2xl font-medium tracking-tight text-accent-primary sm:text-3xl"
+        className="mx-auto max-w-2xl text-2xl font-medium tracking-tight text-public-accent sm:text-3xl"
       >
         {bioTitle}
       </h2>
@@ -72,7 +72,7 @@ export function BiographySection({
         <div className="mt-8 flex items-center justify-center gap-1">
           <a
             href={`mailto:${contactEmail}`}
-            className="break-all text-base text-text-primary underline decoration-border-strong underline-offset-4 transition-colors hover:text-accent-hover"
+            className="break-all text-base text-text-primary underline decoration-border-strong underline-offset-4 transition-colors hover:text-public-accent-hover"
           >
             {contactEmail}
           </a>

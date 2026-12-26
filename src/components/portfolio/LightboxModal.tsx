@@ -31,6 +31,8 @@ const SWIPE_THRESHOLD_PX = 48;
 const TAP_SLOP_PX = 8;
 const THUMB_REVEAL_ZONE_PX = 110;
 const TOUCH_THUMB_HIDE_MS = 3600;
+const GALLERY_CONTROL_CLASS =
+  "items-center justify-center rounded-full border border-gallery-control-border bg-gallery-control-fill text-text-primary backdrop-blur-md transition-[background-color,border-color,box-shadow,opacity] duration-300 ease-out hover:border-gallery-control-border-hover hover:bg-gallery-control-fill-hover hover:opacity-100 hover:shadow-gallery-control-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-public-accent";
 
 function subscribeHoverCapability(onStoreChange: () => void): () => void {
   const media = window.matchMedia("(hover: hover) and (pointer: fine)");
@@ -82,14 +84,6 @@ export function LightboxModal({
   const caption = photo?.description?.trim() ?? "";
   const thumbsOpen = thumbsVisible || thumbsPinned;
 
-  const goToPrevious = useCallback(() => {
-    onPrevious();
-  }, [onPrevious]);
-
-  const goToNext = useCallback(() => {
-    onNext();
-  }, [onNext]);
-
   const clearThumbsHideTimer = useCallback(() => {
     if (thumbsHideTimerRef.current !== null) {
       window.clearTimeout(thumbsHideTimerRef.current);
@@ -117,6 +111,14 @@ export function LightboxModal({
     setThumbsVisible(false);
   }, [clearThumbsHideTimer]);
 
+  const goToPrevious = useCallback(() => {
+    onPrevious();
+  }, [onPrevious]);
+
+  const goToNext = useCallback(() => {
+    onNext();
+  }, [onNext]);
+
   useEffect(() => {
     previouslyFocusedRef.current =
       document.activeElement instanceof HTMLElement
@@ -125,7 +127,13 @@ export function LightboxModal({
 
     const originalOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
-    closeButtonRef.current?.focus();
+    const closeButtons = dialogRef.current?.querySelectorAll<HTMLButtonElement>(
+      'button[aria-label="Close"]',
+    );
+    const visibleCloseButton = closeButtons
+      ? [...closeButtons].find((button) => button.offsetParent !== null)
+      : null;
+    (visibleCloseButton ?? closeButtonRef.current)?.focus();
 
     return () => {
       document.body.style.overflow = originalOverflow;
@@ -276,11 +284,45 @@ export function LightboxModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby={titleId}
-      className="fixed inset-0 z-lightbox flex h-dvh w-full flex-col overflow-hidden"
+      className="fixed inset-0 z-lightbox flex h-dvh w-full flex-col overflow-hidden md:h-dvh md:w-screen"
       onKeyDown={handleDialogKeyDown}
       onPointerMove={handlePointerMove}
       onPointerLeave={handlePointerLeave}
     >
+      <h2 id={titleId} className="sr-only">
+        {photo.title}
+      </h2>
+
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 hidden overflow-hidden select-none md:block"
+      >
+        <AnimatePresence initial={false}>
+          <motion.div
+            key={photo.id}
+            className="absolute inset-0"
+            initial={reduceMotion ? false : { opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={reduceMotion ? undefined : { opacity: 0 }}
+            transition={{
+              duration: reduceMotion ? 0 : 0.48,
+              ease: FINE_ART_EASE,
+            }}
+          >
+            <div className="pointer-events-none absolute inset-0 scale-110 opacity-[0.14] blur-3xl select-none">
+              <FadeImage
+                src={photo.imageUrl}
+                alt=""
+                fill
+                sizes="100vw"
+                preload
+                imgClassName="object-cover"
+              />
+            </div>
+          </motion.div>
+        </AnimatePresence>
+      </div>
+
       <motion.div
         aria-hidden="true"
         className="absolute inset-0 bg-overlay-lightbox backdrop-blur-xl"
@@ -292,53 +334,53 @@ export function LightboxModal({
         }}
       />
 
-      <div className="relative z-20 grid shrink-0 grid-cols-[auto_1fr_auto] items-start gap-3 px-4 py-2 sm:items-center sm:px-6 sm:py-2.5">
+      <div className="relative z-20 grid shrink-0 grid-cols-[auto_1fr_auto] items-start gap-3 px-4 py-2 sm:items-center sm:px-6 sm:py-2.5 md:hidden">
         <p className="whitespace-nowrap pt-1 text-xs tracking-wide text-text-muted sm:pt-0">
           {activeIndex + 1} / {photoCount}
         </p>
-        <div className="mx-auto min-w-0 max-w-2xl text-center">
-          <h2
-            id={titleId}
-            className="truncate text-sm font-medium leading-snug text-text-primary sm:text-base"
-          >
-            {photo.title}
-          </h2>
-          {caption.length > 0 ? (
-            <p className="mt-0.5 line-clamp-2 text-xs leading-snug text-text-secondary">
-              {caption}
-            </p>
-          ) : null}
-        </div>
+        <div className="mx-auto min-w-0 max-w-2xl" />
         <button
           ref={closeButtonRef}
           type="button"
           onClick={onClose}
-          className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-md text-text-primary transition-colors hover:text-accent-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-primary"
+          className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-md text-text-primary transition-colors hover:text-public-accent-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-public-accent"
           aria-label="Close"
         >
           <X aria-hidden="true" className="size-6" />
         </button>
       </div>
 
+      <p className="fixed top-5 left-7 z-20 hidden whitespace-nowrap text-xs tracking-[0.18em] text-text-secondary tabular-nums md:block">
+        {activeIndex + 1} / {photoCount}
+      </p>
+      <button
+        type="button"
+        onClick={onClose}
+        className={`${GALLERY_CONTROL_CLASS} fixed top-4 right-6 z-20 hidden h-9 w-9 opacity-90 md:flex`}
+        aria-label="Close"
+      >
+        <X aria-hidden="true" className="size-4" />
+      </button>
+
       <button
         type="button"
         onClick={goToPrevious}
-        className="fixed top-1/2 left-0.5 z-30 inline-flex min-h-11 min-w-11 -translate-y-1/2 items-center justify-center rounded-md text-text-primary transition-colors hover:text-accent-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-primary sm:left-2 sm:min-h-12 sm:min-w-12"
+        className={`${GALLERY_CONTROL_CLASS} fixed top-1/2 left-6 z-30 hidden h-11 w-11 -translate-y-1/2 opacity-90 md:flex`}
         aria-label="Previous photo"
       >
-        <ChevronLeft aria-hidden="true" className="size-7 sm:size-8" />
+        <ChevronLeft aria-hidden="true" className="size-5" />
       </button>
       <button
         type="button"
         onClick={goToNext}
-        className="fixed top-1/2 right-0.5 z-30 inline-flex min-h-11 min-w-11 -translate-y-1/2 items-center justify-center rounded-md text-text-primary transition-colors hover:text-accent-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-primary sm:right-2 sm:min-h-12 sm:min-w-12"
+        className={`${GALLERY_CONTROL_CLASS} fixed top-1/2 right-6 z-30 hidden h-11 w-11 -translate-y-1/2 opacity-90 md:flex`}
         aria-label="Next photo"
       >
-        <ChevronRight aria-hidden="true" className="size-7 sm:size-8" />
+        <ChevronRight aria-hidden="true" className="size-5" />
       </button>
 
       <div
-        className="relative z-10 flex min-h-0 flex-1 cursor-pointer touch-none items-center justify-center overflow-hidden px-12 py-1.5 sm:px-16 sm:py-2"
+        className="relative z-10 flex min-h-0 flex-1 cursor-pointer touch-none items-center justify-center overflow-hidden px-2 py-1.5 sm:px-3 sm:py-2 md:relative md:flex md:min-h-0 md:flex-1 md:items-center md:justify-center md:px-24 md:pt-5 md:pb-2"
         onPointerDown={handlePointerDown}
         onPointerUp={handlePointerUp}
       >
@@ -348,7 +390,7 @@ export function LightboxModal({
             role="status"
             aria-live="polite"
           >
-            <span className="size-8 animate-spin rounded-full border-2 border-border-strong border-t-accent-primary" />
+            <span className="size-8 animate-spin rounded-full border-2 border-border-strong border-t-public-accent" />
             <span className="sr-only">Loading photograph</span>
           </div>
         ) : null}
@@ -357,7 +399,7 @@ export function LightboxModal({
           <motion.div
             key={photo.id}
             custom={direction}
-            className="relative z-10 flex h-full w-full max-h-full max-w-full items-center justify-center"
+            className="relative z-10 flex max-h-full min-h-0 w-full max-w-full flex-col items-center justify-center md:h-full"
             initial={reduceMotion ? false : { opacity: 0, scale: 0.96 }}
             animate={{ opacity: 1, scale: 1 }}
             exit={reduceMotion ? undefined : { opacity: 0, scale: 0.98 }}
@@ -366,29 +408,61 @@ export function LightboxModal({
               ease: FINE_ART_EASE,
             }}
           >
-            <FadeImage
-              src={photo.imageUrl}
-              alt={photo.title}
-              width={photo.width}
-              height={photo.height}
-              sizes="100vw"
-              preload
-              clipContent={false}
-              className="flex h-full w-full max-h-full max-w-full items-center justify-center"
-              imgClassName="lightbox-photo-frame h-auto max-h-full w-auto max-w-full object-contain"
-              onReady={() => {
-                setReadyPhotoId(photo.id);
-              }}
-            />
+            <div className="flex min-h-0 w-full max-h-full max-w-full shrink items-center justify-center md:h-full">
+              <FadeImage
+                src={photo.imageUrl}
+                alt={photo.title}
+                width={photo.width}
+                height={photo.height}
+                sizes="100vw"
+                preload
+                clipContent={false}
+                className="flex h-auto max-h-full w-full max-w-full items-center justify-center md:h-full"
+                imgClassName="lightbox-photo-frame h-auto max-h-[min(100%,calc(100dvh-12rem))] w-auto max-w-full object-contain md:h-auto md:max-h-full md:w-auto md:max-w-full"
+                onReady={() => {
+                  setReadyPhotoId(photo.id);
+                }}
+              />
+            </div>
+            <div className="mt-3 w-full max-w-full shrink-0 px-3 pb-8 text-center md:hidden">
+              <h2 className="text-sm font-medium leading-snug text-text-primary">
+                {photo.title}
+              </h2>
+              {caption.length > 0 ? (
+                <p className="mt-1 text-xs leading-snug text-text-secondary">
+                  {caption}
+                </p>
+              ) : null}
+            </div>
           </motion.div>
         </AnimatePresence>
+      </div>
+
+      <div className="relative z-20 hidden shrink-0 items-center justify-center md:flex md:h-[70px] md:shrink-0 md:items-center md:justify-center md:px-16 md:pt-1 md:pb-3">
+        <p
+          className={`line-clamp-2 max-w-3xl text-center leading-relaxed transition-opacity duration-300 ease-out motion-reduce:transition-none ${
+            thumbsOpen ? "pointer-events-none opacity-0" : "opacity-100"
+          }`}
+        >
+          <span className="text-sm font-medium tracking-wide text-gallery-plaque-title">
+            {photo.title}
+          </span>
+          {caption.length > 0 ? (
+            <>
+              <span className="mx-2.5 text-gallery-plaque-separator">—</span>
+              <span className="text-[13.5px] font-light text-gallery-plaque-description">
+                {caption}
+              </span>
+            </>
+          ) : null}
+        </p>
       </div>
 
       {!canHover && !thumbsOpen ? (
         <button
           type="button"
           onClick={revealThumbs}
-          className="fixed bottom-0 left-1/2 z-30 flex min-h-11 min-w-16 -translate-x-1/2 items-end justify-center pb-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-primary"
+          className="fixed bottom-0 left-1/2 z-30 flex min-h-11 min-w-16 -translate-x-1/2 items-end justify-center pb-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-public-accent"
           aria-label="Show thumbnails"
         >
           <span className="h-1.5 w-12 rounded-full bg-text-muted" />
@@ -444,8 +518,10 @@ export function LightboxModal({
                 }}
                 aria-label={`Show photo ${index + 1}: ${item.title}`}
                 aria-current={isActive ? "true" : undefined}
-                className={`shrink-0 rounded-sm p-1 transition-opacity focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-primary ${
-                  isActive ? "opacity-100" : "opacity-55 hover:opacity-90"
+                className={`shrink-0 rounded-sm p-1 transition-opacity focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-public-accent ${
+                  isActive
+                    ? "border border-public-accent opacity-100"
+                    : "border border-transparent opacity-55 hover:opacity-90"
                 }`}
               >
                 <FadeImage

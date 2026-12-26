@@ -135,7 +135,7 @@ export function UserAgreementModal({
               <div className="flex items-start justify-between gap-3 px-4 py-4 sm:px-6">
                 <h2
                   id={titleId}
-                  className="min-w-0 text-center text-lg font-medium tracking-wide text-accent-primary uppercase sm:flex-1"
+                  className="min-w-0 text-center text-lg font-medium tracking-wide text-public-accent uppercase sm:flex-1"
                 >
                   User Agreement
                 </h2>
@@ -143,7 +143,7 @@ export function UserAgreementModal({
                   ref={closeButtonRef}
                   type="button"
                   onClick={onClose}
-                  className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-md text-text-secondary transition-colors hover:text-text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-primary"
+                  className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-md text-text-secondary transition-colors hover:text-text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-public-accent"
                   aria-label="Close"
                 >
                   <X aria-hidden="true" className="size-5" />

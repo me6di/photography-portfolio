@@ -59,7 +59,7 @@ export function SiteHeader({ headerTitle }: SiteHeaderProps) {
       <div className="mx-auto flex w-full max-w-6xl flex-col items-center gap-3 overflow-x-hidden px-4 py-4 sm:px-6 sm:py-5">
         <Link
           href="/"
-          className="max-w-full text-center text-sm font-medium tracking-widest text-text-primary uppercase transition-colors hover:text-accent-hover sm:text-base"
+          className="max-w-full text-center text-sm font-medium tracking-widest text-text-primary uppercase transition-colors hover:text-public-accent-hover sm:text-base"
         >
           {headerTitle}
         </Link>
@@ -69,8 +69,8 @@ export function SiteHeader({ headerTitle }: SiteHeaderProps) {
         >
           <Link
             href="/#collections"
-            className={`text-xs tracking-wide uppercase transition-colors hover:text-accent-hover sm:text-sm ${
-              collectionsActive ? "text-accent-primary" : "text-text-secondary"
+            className={`text-xs tracking-wide uppercase transition-colors hover:text-public-accent sm:text-sm ${
+              collectionsActive ? "text-public-accent" : "text-text-secondary"
             }`}
             aria-current={collectionsActive ? "page" : undefined}
           >
@@ -78,8 +78,8 @@ export function SiteHeader({ headerTitle }: SiteHeaderProps) {
           </Link>
           <Link
             href="/#bio"
-            className={`text-xs tracking-wide uppercase transition-colors hover:text-accent-hover sm:text-sm ${
-              bioActive ? "text-accent-primary" : "text-text-secondary"
+            className={`text-xs tracking-wide uppercase transition-colors hover:text-public-accent sm:text-sm ${
+              bioActive ? "text-public-accent" : "text-text-secondary"
             }`}
             aria-current={bioActive ? "page" : undefined}
           >

@@ -14,6 +14,9 @@
   --color-accent-primary: var(--color-accent-primary);
   --color-accent-hover: var(--color-accent-hover);
 
+  --color-public-accent: var(--color-public-accent);
+  --color-public-accent-hover: var(--color-public-accent-hover);
+
   --color-border-subtle: var(--color-border-subtle);
   --color-border-strong: var(--color-border-strong);
   --color-overlay-card: var(--color-overlay-card);
@@ -27,10 +30,19 @@
   --color-overlay-photo: var(--color-overlay-photo);
   --color-overlay-modal: var(--color-overlay-modal);
   --color-overlay-lightbox: var(--color-overlay-lightbox);
+  --color-overlay-lightbox-scrim: var(--color-overlay-lightbox-scrim);
   --color-lightbox-frame: var(--color-lightbox-frame);
+  --color-gallery-control-fill: var(--color-gallery-control-fill);
+  --color-gallery-control-fill-hover: var(--color-gallery-control-fill-hover);
+  --color-gallery-control-border: var(--color-gallery-control-border);
+  --color-gallery-control-border-hover: var(--color-gallery-control-border-hover);
+  --color-gallery-plaque-title: var(--color-gallery-plaque-title);
+  --color-gallery-plaque-description: var(--color-gallery-plaque-description);
+  --color-gallery-plaque-separator: var(--color-gallery-plaque-separator);
 
   --shadow-title-glow: var(--shadow-title-glow);
   --shadow-lightbox-photo: var(--shadow-lightbox-photo);
+  --shadow-gallery-control-hover: var(--shadow-gallery-control-hover);
   --text-shadow-title-glow: var(--shadow-title-glow);
 
   --color-danger: var(--color-danger);
@@ -119,6 +131,14 @@ body {
 .lightbox-photo-frame {
   border: var(--border-lightbox-frame);
   box-shadow: var(--shadow-lightbox-photo);
+}
+
+.lightbox-top-scrim {
+  background: var(--overlay-lightbox-top-scrim);
+}
+
+.lightbox-bottom-scrim {
+  background: var(--overlay-lightbox-bottom-scrim);
 }
 
 .collection-card-frost {

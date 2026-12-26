@@ -29,7 +29,7 @@ export function SiteFooter({
   return (
     <footer className="relative z-20 mt-auto bg-bg-surface">
       <div className="mx-auto flex w-full max-w-6xl flex-col items-center gap-5 overflow-x-hidden px-4 py-10 text-center sm:gap-6 sm:px-6 sm:py-12">
-        <p className="max-w-full text-sm font-medium tracking-widest text-accent-primary uppercase sm:text-base">
+        <p className="max-w-full text-sm font-medium tracking-widest text-public-accent uppercase sm:text-base">
           {siteTitle}
         </p>
         <nav
@@ -38,13 +38,13 @@ export function SiteFooter({
         >
           <Link
             href="/#collections"
-            className="text-xs tracking-wide text-text-secondary uppercase transition-colors hover:text-accent-hover"
+            className="text-xs tracking-wide text-text-secondary uppercase transition-colors hover:text-public-accent"
           >
             Collections
           </Link>
           <Link
             href="/#bio"
-            className="text-xs tracking-wide text-text-secondary uppercase transition-colors hover:text-accent-hover"
+            className="text-xs tracking-wide text-text-secondary uppercase transition-colors hover:text-public-accent"
           >
             Bio
           </Link>
@@ -58,7 +58,7 @@ export function SiteFooter({
             onClick={() => {
               setAgreementOpen(true);
             }}
-            className="text-xs tracking-wide text-text-secondary uppercase transition-colors hover:text-accent-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-primary"
+            className="text-xs tracking-wide text-text-secondary uppercase transition-colors hover:text-public-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-public-accent"
           >
             User Agreement
           </button>

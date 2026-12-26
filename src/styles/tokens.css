@@ -14,6 +14,10 @@
   --color-accent-primary: #8ba676;
   --color-accent-hover: #9eb889;
 
+  /* Public portfolio accents */
+  --color-public-accent: #ffffff;
+  --color-public-accent-hover: rgba(255, 255, 255, 0.85);
+
   /* Borders & Overlays */
   --color-border-subtle: #2e2e2e;
   --color-border-strong: #404040;
@@ -28,8 +32,30 @@
   --color-overlay-photo: rgba(0, 0, 0, 0.46);
   --color-overlay-modal: rgba(0, 0, 0, 0.72);
   --color-overlay-lightbox: rgba(0, 0, 0, 0.78);
+  --color-overlay-lightbox-scrim: rgba(0, 0, 0, 0.62);
   --color-lightbox-frame: rgba(255, 255, 255, 0.16);
   --border-lightbox-frame: 1px solid var(--color-lightbox-frame);
+  --overlay-lightbox-top-scrim: linear-gradient(
+    to bottom,
+    var(--color-overlay-lightbox-scrim),
+    transparent
+  );
+  --overlay-lightbox-bottom-scrim: linear-gradient(
+    to top,
+    var(--color-overlay-lightbox-scrim),
+    transparent
+  );
+
+  /* Gallery lightbox controls */
+  --color-gallery-control-fill: rgba(8, 8, 8, 0.42);
+  --color-gallery-control-fill-hover: rgba(22, 22, 22, 0.68);
+  --color-gallery-control-border: rgba(255, 255, 255, 0.12);
+  --color-gallery-control-border-hover: rgba(255, 255, 255, 0.3);
+
+  /* Gallery plaque typography */
+  --color-gallery-plaque-title: #ffffff;
+  --color-gallery-plaque-description: rgba(255, 255, 255, 0.78);
+  --color-gallery-plaque-separator: rgba(255, 255, 255, 0.34);
 
   /* Semantic Status */
   --color-danger: #dc4c4c;
@@ -78,8 +104,9 @@
   --z-lightbox: 50;
 
   /* Elevation & Glow */
-  --shadow-title-glow: 0 0 8px rgba(255, 255, 255, 0.2),
-    0 1px 4px rgba(139, 166, 118, 0.16);
+  --shadow-title-glow: 0 0 10px rgba(255, 255, 255, 0.28),
+    0 1px 4px rgba(255, 255, 255, 0.16);
   --shadow-lightbox-photo: 0 28px 70px rgba(0, 0, 0, 0.85),
     0 0 0 1px rgba(255, 255, 255, 0.14);
+  --shadow-gallery-control-hover: 0 10px 28px rgba(0, 0, 0, 0.4);
 }

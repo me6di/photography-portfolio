@@ -19,7 +19,7 @@ export function CollectionCard({
   return (
     <Link
       href={`/collections/${slug}`}
-      className="group block overflow-hidden rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-primary"
+      className="group block overflow-hidden rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-public-accent"
     >
       <article className="relative aspect-[4/5] overflow-hidden bg-bg-surface">
         <FadeImage

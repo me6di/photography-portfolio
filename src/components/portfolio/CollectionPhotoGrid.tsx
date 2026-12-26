@@ -30,7 +30,7 @@ export function CollectionPhotoGrid({
             onClick={() => {
               onPhotoSelect(index);
             }}
-            className="group relative flex w-full cursor-pointer items-center justify-center overflow-hidden rounded-sm bg-bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-primary"
+            className="group relative flex w-full cursor-pointer items-center justify-center overflow-hidden rounded-sm bg-bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-public-accent"
           >
             <FadeImage
               src={photo.imageUrl}

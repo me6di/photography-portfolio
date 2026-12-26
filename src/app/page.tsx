@@ -52,8 +52,8 @@ export default async function HomePage() {
     >
       <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col overflow-x-hidden px-4 py-8 sm:px-6 sm:py-12">
         <FadeIn>
-          <section className="mx-auto max-w-5xl text-center">
-            <h1 className="font-hero-script hero-title-glow max-w-full text-3xl leading-tight font-bold break-words text-accent-primary sm:text-4xl md:whitespace-nowrap md:text-5xl lg:text-[3.4rem]">
+          <section className="mx-auto -mx-2 max-w-5xl px-2 text-center sm:mx-auto sm:px-3">
+            <h1 className="font-hero-script hero-title-glow max-w-full text-[clamp(1.7rem,7.9vw,2.45rem)] leading-tight font-bold whitespace-nowrap text-public-accent sm:text-4xl md:text-5xl lg:text-[3.4rem]">
               {siteTitle}
             </h1>
             <p className="mx-auto mt-3 max-w-2xl text-base leading-normal text-text-secondary sm:text-lg">
@@ -70,7 +70,7 @@ export default async function HomePage() {
           <FadeIn>
             <h2
               id="collections-heading"
-              className="text-center text-2xl font-medium tracking-tight text-accent-primary sm:text-3xl"
+              className="text-center text-2xl font-medium tracking-tight text-public-accent sm:text-3xl"
             >
               Collections
             </h2>

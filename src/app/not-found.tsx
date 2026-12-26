@@ -23,7 +23,7 @@ export default async function NotFound() {
     >
       <main className="mx-auto flex w-full max-w-lg flex-1 flex-col items-center justify-center overflow-x-hidden px-4 py-16 text-center sm:px-6">
         <p className="text-xs tracking-wide text-text-muted uppercase">404</p>
-        <h1 className="mt-3 text-3xl font-medium tracking-tight text-accent-primary">
+        <h1 className="mt-3 text-3xl font-medium tracking-tight text-public-accent">
           Page not found
         </h1>
         <p className="mt-3 text-sm leading-normal text-text-secondary sm:text-base">
@@ -31,7 +31,7 @@ export default async function NotFound() {
         </p>
         <Link
           href="/"
-          className="mt-8 text-sm tracking-wide text-text-primary underline decoration-border-strong underline-offset-4 transition-colors hover:text-accent-hover"
+          className="mt-8 text-sm tracking-wide text-text-primary underline decoration-border-strong underline-offset-4 transition-colors hover:text-public-accent-hover"
         >
           Return home
         </Link>

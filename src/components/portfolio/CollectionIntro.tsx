@@ -64,11 +64,11 @@ export function CollectionIntro({
         <header className="flex min-h-[calc(100dvh-7.5rem)] flex-col items-center justify-center px-4 pt-14 pb-10 text-center sm:px-6">
           <Link
             href="/#collections"
-            className="text-sm tracking-wide text-text-secondary transition-colors hover:text-accent-hover"
+            className="text-sm tracking-wide text-text-secondary transition-colors hover:text-public-accent"
           >
             Back to collections
           </Link>
-          <h1 className="mt-4 max-w-3xl text-3xl font-medium tracking-tight text-text-primary sm:text-5xl">
+          <h1 className="mt-4 max-w-3xl text-3xl font-medium tracking-tight text-public-accent sm:text-5xl">
             {title}
           </h1>
           {description ? (

@@ -62,12 +62,12 @@ export function CopyEmailButton({ email }: CopyEmailButtonProps) {
       onClick={() => {
         void handleCopy();
       }}
-      className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-md text-text-muted transition-colors hover:text-text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-primary"
+      className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-md text-text-muted transition-colors hover:text-text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-public-accent"
       aria-label={copied ? "Email copied" : "Copy email"}
       aria-live="polite"
     >
       {copied ? (
-        <Check aria-hidden="true" className="size-4 text-accent-primary" />
+        <Check aria-hidden="true" className="size-4 text-public-accent" />
       ) : (
         <Copy aria-hidden="true" className="size-4" />
       )}
