@@ -15,7 +15,7 @@ function wrapIndex(index: number, length: number): number {
 
 export function CollectionGallery({ photos }: CollectionGalleryProps) {
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
-  const [direction, setDirection] = useState(1);
+  const [direction, setDirection] = useState<-1 | 0 | 1>(0);
 
   const closeLightbox = useCallback(() => {
     setActiveIndex(null);
@@ -37,8 +37,10 @@ export function CollectionGallery({ photos }: CollectionGalleryProps) {
 
   const selectPhoto = useCallback((index: number) => {
     setActiveIndex((current) => {
-      if (current !== null) {
-        setDirection(index >= current ? 1 : -1);
+      if (current === null) {
+        setDirection(0);
+      } else if (index !== current) {
+        setDirection(index > current ? 1 : -1);
       }
       return index;
     });

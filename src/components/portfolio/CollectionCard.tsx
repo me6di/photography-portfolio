@@ -29,6 +29,7 @@ export function CollectionCard({
           preload={preloadCover}
           loading={eagerCover && !preloadCover ? "eager" : undefined}
           sizes="(max-width: 767px) 100vw, 50vw"
+          showSpinner
           imgClassName="object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03] group-focus-visible:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
         />
         <div className="absolute inset-0 z-[2] bg-overlay-card transition-colors duration-500 group-hover:bg-overlay-card-hover group-focus-visible:bg-overlay-card-hover" />

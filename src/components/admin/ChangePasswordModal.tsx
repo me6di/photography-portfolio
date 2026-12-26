@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import { AdminModal } from "@/components/admin/AdminModal";
+import { AdminPendingLabel } from "@/components/admin/AdminPendingLabel";
 import {
   adminRequest,
   getUnknownErrorMessage,
@@ -149,7 +150,11 @@ export function ChangePasswordModal({
               disabled={pending}
               className="inline-flex min-h-11 items-center justify-center rounded-md bg-accent-primary px-4 text-sm font-medium text-bg-base transition-colors hover:bg-accent-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-primary disabled:opacity-60"
             >
-              {pending ? "Updating…" : "Update password"}
+              <AdminPendingLabel
+                pending={pending}
+                pendingLabel="Updating…"
+                idleLabel="Update password"
+              />
             </button>
           </div>
         </form>

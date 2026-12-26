@@ -1,12 +1,13 @@
 import { Suspense } from "react";
 import { AdminDashboard } from "@/components/admin/AdminDashboard";
+import { AdminLoadingState } from "@/components/admin/AdminPendingLabel";
 import { AdminLoginForm } from "@/components/admin/AdminLoginForm";
 import { getVerifiedAdminSession } from "@/server/auth/session";
 
 function AdminGateFallback() {
   return (
     <main className="mx-auto flex min-h-full w-full max-w-lg flex-1 flex-col items-center justify-center overflow-x-hidden px-4 py-8">
-      <p className="text-sm text-text-secondary">Loading…</p>
+      <AdminLoadingState label="Loading studio…" />
     </main>
   );
 }

@@ -5,6 +5,7 @@ import {
   FALLBACK_SITE_TITLE,
   getSiteUrl,
 } from "@/lib/site";
+import { NavigationProgress } from "@/components/ui/NavigationProgress";
 import { getCachedPublicProfile } from "@/server/cache/public-portfolio";
 import "./globals.css";
 
@@ -46,6 +47,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${inter.variable} ${pinyonScript.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col overflow-x-hidden bg-bg-base font-sans text-text-primary">
+        <NavigationProgress />
         {children}
       </body>
     </html>

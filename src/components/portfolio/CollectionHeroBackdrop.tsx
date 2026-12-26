@@ -35,6 +35,7 @@ export function CollectionHeroBackdrop({
           fill
           preload
           sizes="100vw"
+          showSpinner
           imgClassName="object-cover"
         />
       </div>

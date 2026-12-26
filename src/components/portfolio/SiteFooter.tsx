@@ -1,9 +1,9 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
 import { UserAgreementModal } from "@/components/portfolio/UserAgreementModal";
+import { FadeImage } from "@/components/ui/FadeImage";
 import { hasUserAgreement, resolveCopyrightName } from "@/lib/legal";
 
 interface SiteFooterProps {
@@ -65,12 +65,12 @@ export function SiteFooter({
         ) : null}
         {logoUrl.length > 0 ? (
           <div className="mt-1 flex size-[4.5rem] items-center justify-center rounded-lg border border-border-subtle bg-bg-elevated p-2.5 sm:size-20">
-            <Image
+            <FadeImage
               src={logoUrl}
               alt={`${siteTitle} logo`}
               width={64}
               height={64}
-              className="size-12 object-contain sm:size-14"
+              imgClassName="size-12 object-contain sm:size-14"
             />
           </div>
         ) : null}

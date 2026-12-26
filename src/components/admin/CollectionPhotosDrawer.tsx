@@ -1,10 +1,15 @@
 "use client";
 
 import { ChevronDown, ChevronUp } from "lucide-react";
-import Image from "next/image";
 import { useCallback, useEffect, useState } from "react";
 import { AdminModal } from "@/components/admin/AdminModal";
+import {
+  AdminLoadingState,
+  AdminPendingLabel,
+} from "@/components/admin/AdminPendingLabel";
 import { ConfirmDialog } from "@/components/admin/ConfirmDialog";
+import { FadeImage } from "@/components/ui/FadeImage";
+import { Spinner } from "@/components/ui/Spinner";
 import {
   adminRequest,
   getUnknownErrorMessage,
@@ -269,7 +274,11 @@ export function CollectionPhotosDrawer({
               {IMAGE_UPLOAD_GUIDANCE}
             </p>
             {uploadStatus ? (
-              <p className="text-sm text-text-secondary" role="status">
+              <p
+                className="inline-flex items-center gap-2 text-sm text-text-secondary"
+                role="status"
+              >
+                <Spinner tone="admin" size="sm" />
                 {uploadStatus}
               </p>
             ) : null}
@@ -281,8 +290,18 @@ export function CollectionPhotosDrawer({
             </p>
           ) : null}
 
+          {reordering ? (
+            <p
+              className="inline-flex items-center gap-2 text-sm text-text-secondary"
+              role="status"
+            >
+              <Spinner tone="admin" size="sm" />
+              Updating photograph order…
+            </p>
+          ) : null}
+
           {loading ? (
-            <p className="text-sm text-text-secondary">Loading photographs…</p>
+            <AdminLoadingState label="Loading photographs…" />
           ) : photos.length === 0 ? (
             <p className="text-sm text-text-secondary">
               No photographs in this collection yet.
@@ -302,12 +321,14 @@ export function CollectionPhotosDrawer({
                     className="rounded-md border border-border-subtle bg-bg-elevated p-3"
                   >
                     <div className="overflow-hidden rounded-md bg-bg-base">
-                      <Image
+                      <FadeImage
                         src={photo.imageUrl}
                         alt={photo.title}
                         width={photo.width}
                         height={photo.height}
-                        className="mx-auto h-auto w-full max-w-full object-contain"
+                        showSpinner
+                        spinnerTone="admin"
+                        imgClassName="mx-auto h-auto w-full max-w-full object-contain"
                       />
                     </div>
 
@@ -370,7 +391,11 @@ export function CollectionPhotosDrawer({
                         disabled={busy}
                         className="inline-flex min-h-11 items-center justify-center rounded-md bg-accent-primary px-3 text-sm font-medium text-bg-base transition-colors hover:bg-accent-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-primary disabled:opacity-60"
                       >
-                        {busyPhotoId === photo.id ? "Saving…" : "Save"}
+                        <AdminPendingLabel
+                          pending={busyPhotoId === photo.id}
+                          pendingLabel="Saving…"
+                          idleLabel="Save"
+                        />
                       </button>
                       <button
                         type="button"

@@ -1,9 +1,14 @@
 "use client";
 
 import { ChevronDown, ChevronUp } from "lucide-react";
-import Image from "next/image";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
+import {
+  AdminLoadingState,
+  AdminPendingLabel,
+} from "@/components/admin/AdminPendingLabel";
 import { ConfirmDialog } from "@/components/admin/ConfirmDialog";
+import { FadeImage } from "@/components/ui/FadeImage";
+import { Spinner } from "@/components/ui/Spinner";
 import {
   adminRequest,
   getUnknownErrorMessage,
@@ -279,7 +284,7 @@ export function ProfileTab() {
   }
 
   if (loading) {
-    return <p className="text-sm text-text-secondary">Loading biography…</p>;
+    return <AdminLoadingState label="Loading biography…" />;
   }
 
   return (
@@ -439,7 +444,11 @@ export function ProfileTab() {
           disabled={saving}
           className="inline-flex min-h-11 items-center justify-center rounded-md bg-accent-primary px-4 text-sm font-medium text-bg-base transition-colors hover:bg-accent-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-primary disabled:opacity-60 sm:self-start"
         >
-          {saving ? "Saving…" : "Save biography"}
+          <AdminPendingLabel
+            pending={saving}
+            pendingLabel="Saving…"
+            idleLabel="Save biography"
+          />
         </button>
       </form>
 
@@ -453,12 +462,13 @@ export function ProfileTab() {
         </p>
         {profile?.faviconUrl ? (
           <div className="flex items-center gap-4">
-            <Image
+            <FadeImage
               src={profile.faviconUrl}
               alt="Current browser tab icon"
               width={64}
               height={64}
-              className="size-16 rounded-md border border-border-subtle bg-bg-base object-contain"
+              spinnerTone="admin"
+              imgClassName="size-16 rounded-md border border-border-subtle bg-bg-base object-contain"
             />
             <p className="text-sm text-text-secondary">Current favicon</p>
           </div>
@@ -483,7 +493,11 @@ export function ProfileTab() {
             className="block w-full min-w-0 text-sm text-text-secondary file:mr-3 file:inline-flex file:min-h-11 file:cursor-pointer file:rounded-md file:border-0 file:bg-bg-elevated file:px-3 file:text-sm file:text-text-primary"
           />
           {faviconUploading ? (
-            <p className="text-sm text-text-secondary" role="status">
+            <p
+              className="inline-flex items-center gap-2 text-sm text-text-secondary"
+              role="status"
+            >
+              <Spinner tone="admin" size="sm" />
               Uploading favicon…
             </p>
           ) : null}
@@ -495,7 +509,11 @@ export function ProfileTab() {
             disabled={faviconUploading || faviconRemoving}
             className="inline-flex min-h-11 items-center justify-center rounded-md border border-border-subtle px-3 text-sm text-danger transition-colors hover:border-danger focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-primary disabled:opacity-60 sm:self-start"
           >
-            {faviconRemoving ? "Removing…" : "Remove favicon"}
+            <AdminPendingLabel
+              pending={faviconRemoving}
+              pendingLabel="Removing…"
+              idleLabel="Remove favicon"
+            />
           </button>
         ) : null}
       </div>
@@ -536,11 +554,25 @@ export function ProfileTab() {
             {IMAGE_UPLOAD_GUIDANCE}
           </p>
           {uploading ? (
-            <p className="text-sm text-text-secondary" role="status">
+            <p
+              className="inline-flex items-center gap-2 text-sm text-text-secondary"
+              role="status"
+            >
+              <Spinner tone="admin" size="sm" />
               Uploading photograph…
             </p>
           ) : null}
         </div>
+
+        {reordering ? (
+          <p
+            className="inline-flex items-center gap-2 text-sm text-text-secondary"
+            role="status"
+          >
+            <Spinner tone="admin" size="sm" />
+            Updating photograph order…
+          </p>
+        ) : null}
 
         {!profile || profile.photos.length === 0 ? (
           <p className="text-sm text-text-secondary">
@@ -553,12 +585,14 @@ export function ProfileTab() {
                 key={photo.id}
                 className="rounded-md border border-border-subtle bg-bg-elevated p-3"
               >
-                <Image
+                <FadeImage
                   src={photo.imageUrl}
                   alt={photo.altText || "Profile photograph"}
                   width={photo.width}
                   height={photo.height}
-                  className="mx-auto h-auto w-full max-w-full object-contain"
+                  showSpinner
+                  spinnerTone="admin"
+                  imgClassName="mx-auto h-auto w-full max-w-full object-contain"
                 />
                 <p className="mt-2 text-sm text-text-secondary">
                   {photo.altText || "No alt text"}

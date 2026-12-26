@@ -1,6 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
+import { AdminPendingLabel } from "@/components/admin/AdminPendingLabel";
 import type { AdminTab } from "@/components/admin/types";
 
 interface AdminShellProps {
@@ -57,7 +58,11 @@ export function AdminShell({
                 disabled={logoutPending}
                 className="inline-flex min-h-11 flex-1 items-center justify-center rounded-md border border-border-subtle px-3 text-sm text-text-secondary transition-colors hover:border-border-strong hover:text-text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-primary disabled:opacity-60 sm:flex-none"
               >
-                {logoutPending ? "Signing out…" : "Logout"}
+                <AdminPendingLabel
+                  pending={logoutPending}
+                  pendingLabel="Signing out…"
+                  idleLabel="Logout"
+                />
               </button>
             </div>
           </div>

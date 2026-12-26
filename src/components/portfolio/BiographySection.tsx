@@ -50,6 +50,7 @@ export function BiographySection({
                 width={photo.width}
                 height={photo.height}
                 sizes="(max-width: 639px) 80vw, 18rem"
+                showSpinner
                 imgClassName="h-auto w-full object-contain"
               />
             </figure>

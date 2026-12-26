@@ -1,7 +1,7 @@
 "use client";
 
-import Image from "next/image";
 import { useEffect, useState } from "react";
+import { FadeImage } from "@/components/ui/FadeImage";
 import {
   ALLOWED_IMAGE_ACCEPT,
   IMAGE_UPLOAD_GUIDANCE,
@@ -94,12 +94,14 @@ export function ImageFileField({
               className="mx-auto max-h-56 w-auto max-w-full object-contain"
             />
           ) : existingImageUrl ? (
-            <Image
+            <FadeImage
               src={existingImageUrl}
               alt={existingImageAlt}
               width={640}
               height={480}
-              className="mx-auto max-h-56 w-auto max-w-full object-contain"
+              showSpinner
+              spinnerTone="admin"
+              imgClassName="mx-auto max-h-56 w-auto max-w-full object-contain"
             />
           ) : null}
         </div>

@@ -57,6 +57,16 @@
   --color-gallery-plaque-description: rgba(255, 255, 255, 0.78);
   --color-gallery-plaque-separator: rgba(255, 255, 255, 0.34);
 
+  /* Loaders & gallery shimmer */
+  --color-loader-track: rgba(255, 255, 255, 0.18);
+  --color-loader-active: rgba(255, 255, 255, 0.96);
+  --color-admin-loader-track: rgba(139, 166, 118, 0.28);
+  --color-admin-loader-active: #8ba676;
+  --color-shimmer-base: #1a1a1a;
+  --color-shimmer-highlight: rgba(255, 255, 255, 0.1);
+  --shadow-loader-glow: 0 0 10px rgba(255, 255, 255, 0.42),
+    0 0 2px rgba(255, 255, 255, 0.7);
+
   /* Semantic Status */
   --color-danger: #dc4c4c;
   --color-success: #5ea675;

@@ -6,6 +6,7 @@ import {
   useCallback,
   useEffect,
   useId,
+  useMemo,
   useRef,
   useState,
   useSyncExternalStore,
@@ -14,17 +15,23 @@ import {
 } from "react";
 import { createPortal } from "react-dom";
 import type { PublicPhoto } from "@/components/portfolio/types";
-import { FadeImage, hasLoadedImage } from "@/components/ui/FadeImage";
+import { FadeImage } from "@/components/ui/FadeImage";
 import { FINE_ART_EASE } from "@/components/ui/MotionPrimitives";
+import { Spinner } from "@/components/ui/Spinner";
 
 interface LightboxModalProps {
   photos: PublicPhoto[];
   activeIndex: number;
-  direction: number;
+  direction: -1 | 0 | 1;
   onClose: () => void;
   onPrevious: () => void;
   onNext: () => void;
   onSelect: (index: number) => void;
+}
+
+interface LightboxSlideCustom {
+  direction: -1 | 0 | 1;
+  reduceMotion: boolean;
 }
 
 const SWIPE_THRESHOLD_PX = 48;
@@ -50,6 +57,22 @@ function getHoverCapabilityServerSnapshot(): boolean {
   return false;
 }
 
+function wrapIndex(index: number, length: number): number {
+  return (index + length) % length;
+}
+
+const lightboxSlideVariants = {
+  enter: ({ direction, reduceMotion }: LightboxSlideCustom) =>
+    reduceMotion
+      ? { opacity: 0, x: 0, scale: 1 }
+      : { opacity: 0, x: direction * 28, scale: 0.992 },
+  center: { opacity: 1, x: 0, scale: 1 },
+  exit: ({ direction, reduceMotion }: LightboxSlideCustom) =>
+    reduceMotion
+      ? { opacity: 0, x: 0, scale: 1 }
+      : { opacity: 0, x: direction * -28, scale: 0.992 },
+};
+
 export function LightboxModal({
   photos,
   activeIndex,
@@ -66,8 +89,11 @@ export function LightboxModal({
   const thumbnailRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const pointerStartRef = useRef<{ x: number; y: number } | null>(null);
   const thumbsHideTimerRef = useRef<number | null>(null);
+  const loadedUrlsRef = useRef<Set<string>>(new Set());
   const reduceMotion = useReducedMotion();
-  const [readyPhotoId, setReadyPhotoId] = useState<string | null>(null);
+  const [loadedUrls, setLoadedUrls] = useState<ReadonlySet<string>>(
+    () => new Set(),
+  );
   const [thumbsVisible, setThumbsVisible] = useState(false);
   const [thumbsPinned, setThumbsPinned] = useState(false);
   const canHover = useSyncExternalStore(
@@ -78,11 +104,25 @@ export function LightboxModal({
 
   const photo = photos[activeIndex];
   const photoCount = photos.length;
-  const imageReady = Boolean(
-    photo && (readyPhotoId === photo.id || hasLoadedImage(photo.imageUrl)),
-  );
+  const isCurrentLoaded = Boolean(photo && loadedUrls.has(photo.imageUrl));
   const caption = photo?.description?.trim() ?? "";
   const thumbsOpen = thumbsVisible || thumbsPinned;
+  const slideCustom = useMemo<LightboxSlideCustom>(
+    () => ({
+      direction,
+      reduceMotion: Boolean(reduceMotion),
+    }),
+    [direction, reduceMotion],
+  );
+
+  const markUrlLoaded = useCallback((url: string) => {
+    if (loadedUrlsRef.current.has(url)) {
+      return;
+    }
+
+    loadedUrlsRef.current.add(url);
+    setLoadedUrls(new Set(loadedUrlsRef.current));
+  }, []);
 
   const clearThumbsHideTimer = useCallback(() => {
     if (thumbsHideTimerRef.current !== null) {
@@ -168,6 +208,35 @@ export function LightboxModal({
       window.removeEventListener("keydown", handleKeyDown);
     };
   }, [goToNext, goToPrevious, onClose]);
+
+  useEffect(() => {
+    if (photoCount === 0) {
+      return;
+    }
+
+    const neighborIndexes = new Set<number>([
+      wrapIndex(activeIndex + 1, photoCount),
+      wrapIndex(activeIndex - 1, photoCount),
+    ]);
+
+    for (const index of neighborIndexes) {
+      if (index === activeIndex) {
+        continue;
+      }
+
+      const neighbor = photos[index];
+
+      if (
+        !neighbor ||
+        loadedUrlsRef.current.has(neighbor.imageUrl)
+      ) {
+        continue;
+      }
+
+      const image = new window.Image();
+      image.src = neighbor.imageUrl;
+    }
+  }, [activeIndex, photoCount, photos]);
 
   useEffect(() => {
     if (!thumbsOpen) {
@@ -305,7 +374,7 @@ export function LightboxModal({
             animate={{ opacity: 1 }}
             exit={reduceMotion ? undefined : { opacity: 0 }}
             transition={{
-              duration: reduceMotion ? 0 : 0.48,
+              duration: reduceMotion ? 0 : 0.32,
               ease: FINE_ART_EASE,
             }}
           >
@@ -384,27 +453,23 @@ export function LightboxModal({
         onPointerDown={handlePointerDown}
         onPointerUp={handlePointerUp}
       >
-        {!imageReady ? (
-          <div
-            className="pointer-events-none absolute inset-0 z-0 flex items-center justify-center"
-            role="status"
-            aria-live="polite"
-          >
-            <span className="size-8 animate-spin rounded-full border-2 border-border-strong border-t-public-accent" />
-            <span className="sr-only">Loading photograph</span>
+        {!isCurrentLoaded ? (
+          <div className="pointer-events-none absolute inset-0 z-0 flex items-center justify-center">
+            <Spinner label="Loading photograph" />
           </div>
         ) : null}
 
-        <AnimatePresence initial={false} custom={direction}>
+        <AnimatePresence mode="popLayout" custom={slideCustom} initial={false}>
           <motion.div
             key={photo.id}
-            custom={direction}
+            custom={slideCustom}
+            variants={lightboxSlideVariants}
             className="relative z-10 flex max-h-full min-h-0 w-full max-w-full flex-col items-center justify-center md:h-full"
-            initial={reduceMotion ? false : { opacity: 0, scale: 0.96 }}
-            animate={{ opacity: 1, scale: 1 }}
-            exit={reduceMotion ? undefined : { opacity: 0, scale: 0.98 }}
+            initial="enter"
+            animate="center"
+            exit="exit"
             transition={{
-              duration: reduceMotion ? 0 : 0.42,
+              duration: reduceMotion ? 0.12 : 0.32,
               ease: FINE_ART_EASE,
             }}
           >
@@ -420,7 +485,7 @@ export function LightboxModal({
                 className="flex h-auto max-h-full w-full max-w-full items-center justify-center md:h-full"
                 imgClassName="lightbox-photo-frame h-auto max-h-[min(100%,calc(100dvh-12rem))] w-auto max-w-full object-contain md:h-auto md:max-h-full md:w-auto md:max-w-full"
                 onReady={() => {
-                  setReadyPhotoId(photo.id);
+                  markUrlLoaded(photo.imageUrl);
                 }}
               />
             </div>
@@ -439,23 +504,37 @@ export function LightboxModal({
       </div>
 
       <div className="relative z-20 hidden shrink-0 items-center justify-center md:flex md:h-[70px] md:shrink-0 md:items-center md:justify-center md:px-16 md:pt-1 md:pb-3">
-        <p
-          className={`line-clamp-2 max-w-3xl text-center leading-relaxed transition-opacity duration-300 ease-out motion-reduce:transition-none ${
+        <div
+          className={`relative grid w-full max-w-3xl transition-opacity duration-300 ease-out motion-reduce:transition-none ${
             thumbsOpen ? "pointer-events-none opacity-0" : "opacity-100"
           }`}
         >
-          <span className="text-sm font-medium tracking-wide text-gallery-plaque-title">
-            {photo.title}
-          </span>
-          {caption.length > 0 ? (
-            <>
-              <span className="mx-2.5 text-gallery-plaque-separator">—</span>
-              <span className="text-[13.5px] font-light text-gallery-plaque-description">
-                {caption}
+          <AnimatePresence initial={false}>
+            <motion.p
+              key={photo.id}
+              className="col-start-1 row-start-1 line-clamp-2 max-w-3xl text-center leading-relaxed"
+              initial={reduceMotion ? false : { opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={reduceMotion ? undefined : { opacity: 0 }}
+              transition={{
+                duration: reduceMotion ? 0 : 0.32,
+                ease: FINE_ART_EASE,
+              }}
+            >
+              <span className="text-sm font-medium tracking-wide text-gallery-plaque-title">
+                {photo.title}
               </span>
-            </>
-          ) : null}
-        </p>
+              {caption.length > 0 ? (
+                <>
+                  <span className="mx-2.5 text-gallery-plaque-separator">—</span>
+                  <span className="text-[13.5px] font-light text-gallery-plaque-description">
+                    {caption}
+                  </span>
+                </>
+              ) : null}
+            </motion.p>
+          </AnimatePresence>
+        </div>
       </div>
 
       {!canHover && !thumbsOpen ? (
@@ -530,6 +609,7 @@ export function LightboxModal({
                   width={item.width}
                   height={item.height}
                   sizes="96px"
+                  showSpinner
                   imgClassName="h-14 w-auto max-w-none object-contain sm:h-16"
                 />
               </button>

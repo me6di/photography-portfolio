@@ -38,6 +38,7 @@ export function CollectionPhotoGrid({
               width={photo.width}
               height={photo.height}
               sizes="(max-width: 767px) 50vw, (max-width: 1023px) 33vw, 25vw"
+              showSpinner
               imgClassName="mx-auto h-auto max-h-40 w-full object-contain transition-[filter] duration-500 group-hover:blur-[2px] group-focus-visible:blur-[2px] sm:max-h-44 md:max-h-48 motion-reduce:group-hover:blur-none"
             />
             <span className="absolute inset-0 z-[2] bg-overlay-photo opacity-0 transition-opacity duration-500 group-hover:opacity-100 group-focus-visible:opacity-100 [@media(hover:none)]:opacity-0" />

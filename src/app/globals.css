@@ -40,9 +40,17 @@
   --color-gallery-plaque-description: var(--color-gallery-plaque-description);
   --color-gallery-plaque-separator: var(--color-gallery-plaque-separator);
 
+  --color-loader-track: var(--color-loader-track);
+  --color-loader-active: var(--color-loader-active);
+  --color-admin-loader-track: var(--color-admin-loader-track);
+  --color-admin-loader-active: var(--color-admin-loader-active);
+  --color-shimmer-base: var(--color-shimmer-base);
+  --color-shimmer-highlight: var(--color-shimmer-highlight);
+
   --shadow-title-glow: var(--shadow-title-glow);
   --shadow-lightbox-photo: var(--shadow-lightbox-photo);
   --shadow-gallery-control-hover: var(--shadow-gallery-control-hover);
+  --shadow-loader-glow: var(--shadow-loader-glow);
   --text-shadow-title-glow: var(--shadow-title-glow);
 
   --color-danger: var(--color-danger);
@@ -103,19 +111,55 @@ body {
   font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
 }
 
-@keyframes image-shimmer {
-  0%,
-  100% {
-    opacity: 0.45;
+@keyframes gallery-shimmer {
+  0% {
+    transform: translate3d(-120%, 0, 0) skewX(-18deg);
   }
-  50% {
-    opacity: 0.9;
+  100% {
+    transform: translate3d(120%, 0, 0) skewX(-18deg);
   }
 }
 
-.image-shimmer {
-  animation: image-shimmer 1.4s ease-in-out infinite;
-  background: var(--color-bg-elevated);
+.gallery-shimmer {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  background: var(--color-shimmer-base);
+}
+
+.gallery-shimmer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    105deg,
+    transparent 18%,
+    var(--color-shimmer-highlight) 48%,
+    transparent 78%
+  );
+  transform: translate3d(-120%, 0, 0) skewX(-18deg);
+  animation: gallery-shimmer 1.55s ease-in-out infinite;
+  will-change: transform;
+  pointer-events: none;
+}
+
+.gallery-spinner {
+  border-color: var(--color-loader-track);
+  border-top-color: var(--color-loader-active);
+}
+
+.gallery-spinner-admin {
+  border-color: var(--color-admin-loader-track);
+  border-top-color: var(--color-admin-loader-active);
+}
+
+.navigation-progress-bar {
+  background: var(--color-loader-active);
+  box-shadow: var(--shadow-loader-glow);
+}
+
+.navigation-progress-track {
+  background: var(--color-loader-track);
 }
 
 .font-hero-script {
@@ -152,8 +196,20 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .image-shimmer {
+  .gallery-shimmer::after {
     animation: none;
-    opacity: 0.7;
+    opacity: 0.55;
+    transform: none;
+  }
+
+  .gallery-spinner,
+  .gallery-spinner-admin {
+    animation: none;
+    border-top-color: var(--color-loader-active);
+    opacity: 0.85;
+  }
+
+  .gallery-spinner-admin {
+    border-top-color: var(--color-admin-loader-active);
   }
 }

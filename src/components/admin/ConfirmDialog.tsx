@@ -1,6 +1,7 @@
 "use client";
 
 import { AdminModal } from "@/components/admin/AdminModal";
+import { AdminPendingLabel } from "@/components/admin/AdminPendingLabel";
 
 interface ConfirmDialogProps {
   title: string;
@@ -44,7 +45,11 @@ export function ConfirmDialog({
           disabled={pending}
           className="inline-flex min-h-11 items-center justify-center rounded-md bg-danger px-4 text-sm text-text-primary transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-primary disabled:opacity-60"
         >
-          {pending ? "Working…" : confirmLabel}
+          <AdminPendingLabel
+            pending={pending}
+            pendingLabel="Working…"
+            idleLabel={confirmLabel}
+          />
         </button>
       </div>
     </AdminModal>

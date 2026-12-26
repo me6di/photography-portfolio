@@ -1,11 +1,13 @@
 "use client";
 
 import { ChevronDown, ChevronUp } from "lucide-react";
-import Image from "next/image";
 import { useCallback, useEffect, useState } from "react";
+import { AdminLoadingState } from "@/components/admin/AdminPendingLabel";
 import { CollectionFormModal } from "@/components/admin/CollectionFormModal";
 import { CollectionPhotosDrawer } from "@/components/admin/CollectionPhotosDrawer";
 import { ConfirmDialog } from "@/components/admin/ConfirmDialog";
+import { FadeImage } from "@/components/ui/FadeImage";
+import { Spinner } from "@/components/ui/Spinner";
 import {
   adminRequest,
   getUnknownErrorMessage,
@@ -146,8 +148,18 @@ export function CollectionsTab() {
         </p>
       ) : null}
 
+      {reordering ? (
+        <p
+          className="inline-flex items-center gap-2 text-sm text-text-secondary"
+          role="status"
+        >
+          <Spinner tone="admin" size="sm" />
+          Updating collection order…
+        </p>
+      ) : null}
+
       {loading ? (
-        <p className="text-sm text-text-secondary">Loading collections…</p>
+        <AdminLoadingState label="Loading collections…" />
       ) : collections.length === 0 ? (
         <p className="rounded-md border border-border-subtle bg-bg-surface p-4 text-sm text-text-secondary">
           No collections yet. Create the first gallery to begin.
@@ -161,12 +173,14 @@ export function CollectionsTab() {
             >
               <div className="flex min-w-0 flex-col gap-3 sm:flex-row">
                 <div className="relative h-36 w-full shrink-0 overflow-hidden rounded-md bg-bg-elevated sm:h-28 sm:w-28">
-                  <Image
+                  <FadeImage
                     src={collection.coverImageUrl}
                     alt={`${collection.title} cover`}
                     fill
                     sizes="(max-width: 639px) 100vw, 112px"
-                    className="object-cover"
+                    showSpinner
+                    spinnerTone="admin"
+                    imgClassName="object-cover"
                   />
                 </div>
                 <div className="min-w-0 flex-1">
